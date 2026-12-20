@@ -66,3 +66,159 @@ Use case: photorealistic-natural. Wide editorial photograph for a Spanish-speaki
 Use case: photorealistic-natural. Wide horizontal editorial photograph of a crochet maker's hands while forming an ivory amigurumi rabbit with a small wooden crochet hook at a warm wooden worktable. Genuine small cream crochet stitches with one partially completed rabbit head, skeins of cream and dark red cotton, scissors out of focus. Maker is only visible from forearms in natural flax-colored sleeves, no face. Keep hands and work on the right side, left half softly lit beige linen in negative space. Warm daylight from the right, delicate depth of field, subtle shadows, cream, sand and burgundy palette, quietly documentary and intimate, realistic tactile materials. No other toys, no typography, no branding, no watermark.
 ```
 
+## PNG individuales de la landing
+
+Cada archivo se generó por separado a 1254 × 1254 px con transparencia. La landing usa versiones WebP optimizadas por Astro. El estante también usa `06-bufanda.png` para el conejo.
+
+### 01-hebra
+
+[01-hebra.png](../src/assets/landing/storyboard/01-hebra.png)
+
+```text
+Generate one high-resolution product-photo PNG with real alpha transparent backdrop. The entire image contains ONLY a short single thin, loose strand of warm ivory crochet cotton yarn laid down in a shallow horizontal S curve. It is about 28 centimeters of loose unworked thread, with a visible cut end at each side. Slightly overhead angle, real fine twisted fibers and an extremely subtle soft contact shadow, warm neutral light from upper left. Center the loose strand and keep it fully in frame with generous transparent margins. No loop or knot, no other props or surfaces. Absolutely no animal, toy, knitted object, skein, needle, hand, box, cards, text or border. Photorealistic still life, transparent square PNG.
+```
+
+### 02-anillo
+
+[02-anillo.png](../src/assets/landing/storyboard/02-anillo.png)
+
+```text
+Generate one high-resolution PNG with actual alpha transparency, photorealistic macro product photograph. ONLY a tiny starting crochet magic ring of warm ivory cotton: a small flat horizontal circular loop with exactly six short single crochet stitches gathered around the loop, hole in center. One loose cotton tail winds gently towards the right, the working end toward the left. Front three-quarter near-overhead view, lighting from upper left, subtle contact shadow. Center around mid-canvas with transparent margins. Show real twisted creamy cotton fibers of a work in progress. There are no other objects, no props, no toy, no amigurumi outline, no scarf, no hands, no hook, no text, no background. One individual square PNG.
+```
+
+### 03-cuerpo
+
+[03-cuerpo.png](../src/assets/landing/storyboard/03-cuerpo.png)
+
+```text
+One individual high-resolution PNG with genuine alpha transparency. Realistic handmade object product photography. Show ONLY an unfinished small egg-shaped cream cotton single-crochet piece, a torso-in-progress before assembly. It is like a tiny upright softly rounded egg-shaped ivory crochet pouch sitting on its closed rounded base, with a small clearly open unfinished top and a loose ivory working thread curling to the right. No rim decoration. The entire piece and the one strand are the SAME warm ivory cotton color. No red anywhere, no scarf, no head, eyes, ears, legs, arms, hands, tools, rabbit or other toy. Fibers visible, gently directional warm light from upper left. Front three-quarter view like a tabletop product photo, model centered in transparent square frame, slight natural contact shadow. There is no table, no fabric, no text, only the cream pouch and its thread.
+```
+
+### 04-piezas
+
+[04-piezas.png](../src/assets/landing/storyboard/04-piezas.png)
+
+```text
+Create one standalone high resolution square photorealistic PNG with true alpha transparency, not a grid or collage. Handmade crochet studio photography with realistic cotton fibers, warm light from upper left, subtle faint feathered contact shadow only. No fabric square, no backdrop, no ground plane, no watermark, no writing outside brand packaging. Keep the complete subject within safe margins; fixed camera subtly elevated 3/4, object bottom at about 85% canvas height. A carefully laid out maker's assembly on a transparent canvas: the oval stuffed ivory crochet body, separate round cream head with the exact black eyes and embroidered V nose in reference, two upright separately crocheted long ears, two short arms and two plump feet. The pieces sit close to their future attachment points, laid out to form the recognizable silhouette, slightly separated. No scarf. Heads and feet are NOT connected yet. Photography, no diagrams or arrows. The rabbit's proportions, look, yarn and scarf are anchored to the supplied isolated product reference.
+```
+
+### 05-montado
+
+[05-montado.png](../src/assets/landing/storyboard/05-montado.png)
+
+```text
+Create one standalone high resolution square photorealistic PNG with true alpha transparency, not a grid or collage. Handmade crochet studio photography with realistic cotton fibers, warm light from upper left, subtle faint feathered contact shadow only. No fabric square, no backdrop, no ground plane, no watermark, no writing outside brand packaging. Keep the complete subject within safe margins; fixed camera subtly elevated 3/4, object bottom at about 85% canvas height. Use the identical finished rabbit from the reference but remove only its burgundy scarf. Show its original completed shape, seated, both ears and arms sewn on, no garment. Preserve centered orientation, lighting and size of reference. The rabbit's proportions, look, yarn and scarf are anchored to the supplied isolated product reference.
+```
+
+### 06-bufanda
+
+[06-bufanda.png](../src/assets/landing/storyboard/06-bufanda.png)
+
+```text
+Generate ONE standalone high resolution photorealistic transparent-background PNG, no sprite, one item only. From reference sheet use only the finished rabbit from row 2 column 4. Re-create that exact upright seated handmade ivory cotton crochet rabbit with upright close-set plush ears, small glossy black safety eyes, simple brown embroidered V nose, two small arms, two plump feet, deep burgundy slim hand-crocheted scarf with one short hanging end on the front. Same proportions and personality. Front-on with subtly elevated 3/4 camera, gentle warm light from upper left, clean detailed cotton fiber. Match the original no other props. Show entire ears and feet. Rabbit sits horizontally centered, its feet at 85% canvas height, subject overall height about 70% of square image, transparent margin all around. Keep only a very faint feathered contact shadow, no cloth rectangle, no ground plane, no text. This is a digital product photo for an image-by-image scroll sequence.
+```
+
+### 07-caja
+
+[07-caja.png](../src/assets/landing/storyboard/07-caja.png)
+
+```text
+Create one standalone high resolution square photorealistic PNG with true alpha transparency, not a grid or collage. Handmade crochet studio photography with realistic cotton fibers, warm light from upper left, subtle faint feathered contact shadow only. No fabric square, no backdrop, no ground plane, no watermark, no writing outside brand packaging. Keep the complete subject within safe margins; fixed camera subtly elevated 3/4, object bottom at about 85% canvas height. The same completed rabbit in its exact prior upright seated pose on the right side of the frame (center at 64% canvas width). Next to it on the left sits one open cream rectangular Jheiky tuck-top cardboard box, with gold floral tissue lining and light brown paper shred filling. The box is large enough to hold the rabbit. Neutral cream color with no ribbon. This is the first instant after the box has slid into the scene. The rabbit's proportions, look, yarn and scarf are anchored to the supplied isolated product reference.
+```
+
+### 08-papel-y-tarjetas
+
+[08-papel-y-tarjetas.png](../src/assets/landing/storyboard/08-papel-y-tarjetas.png)
+
+```text
+Create one standalone high resolution square photorealistic PNG with true alpha transparency, not a grid or collage. Handmade crochet studio photography with realistic cotton fibers, warm light from upper left, subtle faint feathered contact shadow only. No fabric square, no backdrop, no ground plane, no watermark, no writing outside brand packaging. Keep the complete subject within safe margins; fixed camera subtly elevated 3/4, object bottom at about 85% canvas height. The exact same rabbit now placed inside that same open cream tuck-top box, same camera angle as its neighbor shot. Ears, eyes and burgundy scarf visible against cream floral printed tissue and paper shreds. Place a burgundy brand insert and a cream care card next to the rabbit as in the manual; the artwork is background-scale, no new typographic overlay on the image. Show the whole box. The rabbit's proportions, look, yarn and scarf are anchored to the supplied isolated product reference.
+```
+
+### 09-sello
+
+[09-sello.png](../src/assets/landing/storyboard/09-sello.png)
+
+```text
+Create one standalone high resolution square photorealistic PNG with true alpha transparency, not a grid or collage. Handmade crochet studio photography with realistic cotton fibers, warm light from upper left, subtle faint feathered contact shadow only. No fabric square, no backdrop, no ground plane, no watermark, no writing outside brand packaging. Keep the complete subject within safe margins; fixed camera subtly elevated 3/4, object bottom at about 85% canvas height. The same open cream tuck-top box at the same camera angle and zoom, now both sheets of delicate gold-floral ivory tissue have folded over the rabbit so it is completely covered. A round deep burgundy circular Jheiky seal holds the tissue shut. Whole box, neatly folded paper, no outer ribbon. The rabbit's proportions, look, yarn and scarf are anchored to the supplied isolated product reference.
+```
+
+### 10-faja
+
+[10-faja.png](../src/assets/landing/storyboard/10-faja.png)
+
+```text
+Produce ONE hyper-realistic product photography high resolution PNG with real transparent background alpha. The ONLY object visible in the image is a completely CLOSED shallow ivory/cream paperboard rectangular mailer gift box, turned 15 degrees clockwise, viewed from front and above. Around its center is a wide dark oxblood burgundy paper belly band with the word Jheiky as small cream rounded handwritten brand lettering and a minimal cream line symbol of a bunny with two ears. The box fills the center while keeping generous transparent margins and a subtle photographic contact shadow falling down-right. Warm light from upper left, deluxe handmade brand visual identity, visible fine natural paper texture. Absolutely no physical rabbit toy, no scarf, no other objects, no flowers, no envelopes, no ribbons, no open lid. Do not draw a rabbit outside of the small printed icon on the band.
+```
+
+### oso
+
+[oso.png](../src/assets/landing/clasicos/oso.png)
+
+```text
+Create one standalone high resolution square photorealistic PNG with true alpha transparency, not a grid or collage. Handmade crochet studio photography with realistic cotton fibers, warm light from upper left, subtle faint feathered contact shadow only. No fabric square, no backdrop, no ground plane, no watermark, no writing outside brand packaging. Keep the complete subject within safe margins; fixed camera subtly elevated 3/4, object bottom at about 85% canvas height. Recreate ONLY the top row second figure, caramel brown seated bear, round ears and embroidered cocoa nose from the supplied ten-animal shelf reference. Preserve its handmade details and color. Remove the shelf and all other animals entirely. Frontal seated orientation, silhouette centered, entire ears, tail, feet or tentacles included. Subject occupies 76-80% of square image height.
+```
+
+### zorro
+
+[zorro.png](../src/assets/landing/clasicos/zorro.png)
+
+```text
+Create one standalone high resolution square photorealistic PNG with true alpha transparency, not a grid or collage. Handmade crochet studio photography with realistic cotton fibers, warm light from upper left, subtle faint feathered contact shadow only. No fabric square, no backdrop, no ground plane, no watermark, no writing outside brand packaging. Keep the complete subject within safe margins; fixed camera subtly elevated 3/4, object bottom at about 85% canvas height. Recreate ONLY the top row third figure, seated terracotta fox with creamy chin and curled cream-tipped tail from the supplied ten-animal shelf reference. Preserve its handmade details and color. Remove the shelf and all other animals entirely. Frontal seated orientation, silhouette centered, entire ears, tail, feet or tentacles included. Subject occupies 76-80% of square image height.
+```
+
+### oveja
+
+[oveja.png](../src/assets/landing/clasicos/oveja.png)
+
+```text
+Create one standalone high resolution square photorealistic PNG with true alpha transparency, not a grid or collage. Handmade crochet studio photography with realistic cotton fibers, warm light from upper left, subtle faint feathered contact shadow only. No fabric square, no backdrop, no ground plane, no watermark, no writing outside brand packaging. Keep the complete subject within safe margins; fixed camera subtly elevated 3/4, object bottom at about 85% canvas height. Recreate ONLY the top row fourth figure, creamy wool-texture sheep with softly hanging ears from the supplied ten-animal shelf reference. Preserve its handmade details and color. Remove the shelf and all other animals entirely. Frontal seated orientation, silhouette centered, entire ears, tail, feet or tentacles included. Subject occupies 76-80% of square image height.
+```
+
+### rana
+
+[rana.png](../src/assets/landing/clasicos/rana.png)
+
+```text
+Create one standalone high resolution square photorealistic PNG with true alpha transparency, not a grid or collage. Handmade crochet studio photography with realistic cotton fibers, warm light from upper left, subtle faint feathered contact shadow only. No fabric square, no backdrop, no ground plane, no watermark, no writing outside brand packaging. Keep the complete subject within safe margins; fixed camera subtly elevated 3/4, object bottom at about 85% canvas height. Recreate ONLY the top row fifth figure, muted sage green seated frog with cream belly from the supplied ten-animal shelf reference. Preserve its handmade details and color. Remove the shelf and all other animals entirely. Frontal seated orientation, silhouette centered, entire ears, tail, feet or tentacles included. Subject occupies 76-80% of square image height.
+```
+
+### gato
+
+[gato.png](../src/assets/landing/clasicos/gato.png)
+
+```text
+Create one standalone high resolution square photorealistic PNG with true alpha transparency, not a grid or collage. Handmade crochet studio photography with realistic cotton fibers, warm light from upper left, subtle faint feathered contact shadow only. No fabric square, no backdrop, no ground plane, no watermark, no writing outside brand packaging. Keep the complete subject within safe margins; fixed camera subtly elevated 3/4, object bottom at about 85% canvas height. Recreate ONLY the bottom row first figure, cool gray crochet cat with pink triangular nose, embroidered whiskers from the supplied ten-animal shelf reference. Preserve its handmade details and color. Remove the shelf and all other animals entirely. Frontal seated orientation, silhouette centered, entire ears, tail, feet or tentacles included. Subject occupies 76-80% of square image height.
+```
+
+### perro
+
+[perro.png](../src/assets/landing/clasicos/perro.png)
+
+```text
+Create one standalone high resolution square photorealistic PNG with true alpha transparency, not a grid or collage. Handmade crochet studio photography with realistic cotton fibers, warm light from upper left, subtle faint feathered contact shadow only. No fabric square, no backdrop, no ground plane, no watermark, no writing outside brand packaging. Keep the complete subject within safe margins; fixed camera subtly elevated 3/4, object bottom at about 85% canvas height. Recreate ONLY the bottom row second figure, cream seated puppy with floppy chocolate-colored ears from the supplied ten-animal shelf reference. Preserve its handmade details and color. Remove the shelf and all other animals entirely. Frontal seated orientation, silhouette centered, entire ears, tail, feet or tentacles included. Subject occupies 76-80% of square image height.
+```
+
+### ballena
+
+[ballena.png](../src/assets/landing/clasicos/ballena.png)
+
+```text
+Create one standalone high resolution square photorealistic PNG with true alpha transparency, not a grid or collage. Handmade crochet studio photography with realistic cotton fibers, warm light from upper left, subtle faint feathered contact shadow only. No fabric square, no backdrop, no ground plane, no watermark, no writing outside brand packaging. Keep the complete subject within safe margins; fixed camera subtly elevated 3/4, object bottom at about 85% canvas height. Recreate ONLY the bottom row third figure, muted blue whale with cream belly and small cream crochet spray on its head from the supplied ten-animal shelf reference. Preserve its handmade details and color. Remove the shelf and all other animals entirely. Frontal seated orientation, silhouette centered, entire ears, tail, feet or tentacles included. Subject occupies 76-80% of square image height.
+```
+
+### pulpo
+
+[pulpo.png](../src/assets/landing/clasicos/pulpo.png)
+
+```text
+Create one standalone high resolution square photorealistic PNG with true alpha transparency, not a grid or collage. Handmade crochet studio photography with realistic cotton fibers, warm light from upper left, subtle faint feathered contact shadow only. No fabric square, no backdrop, no ground plane, no watermark, no writing outside brand packaging. Keep the complete subject within safe margins; fixed camera subtly elevated 3/4, object bottom at about 85% canvas height. Recreate ONLY the bottom row fourth figure, dusty rose octopus with round head and curled two-tone tentacles from the supplied ten-animal shelf reference. Preserve its handmade details and color. Remove the shelf and all other animals entirely. Frontal seated orientation, silhouette centered, entire ears, tail, feet or tentacles included. Subject occupies 76-80% of square image height.
+```
+
+### pato
+
+[pato.png](../src/assets/landing/clasicos/pato.png)
+
+```text
+Create one standalone high resolution square photorealistic PNG with true alpha transparency, not a grid or collage. Handmade crochet studio photography with realistic cotton fibers, warm light from upper left, subtle faint feathered contact shadow only. No fabric square, no backdrop, no ground plane, no watermark, no writing outside brand packaging. Keep the complete subject within safe margins; fixed camera subtly elevated 3/4, object bottom at about 85% canvas height. Recreate ONLY the bottom row fifth figure, ivory yellow duck with golden yellow beak and feet from the supplied ten-animal shelf reference. Preserve its handmade details and color. Remove the shelf and all other animals entirely. Frontal seated orientation, silhouette centered, entire ears, tail, feet or tentacles included. Subject occupies 76-80% of square image height.
+```
+
