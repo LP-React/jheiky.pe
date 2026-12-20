@@ -1,8 +1,8 @@
 ---
 import { getImage } from 'astro:assets';
-import frames from '../assets/landing/secuencia-bufanda.png';
+import finishedRabbit from '../assets/landing/storyboard/06-bufanda.png';
 
-const sprite = await getImage({ src: frames, format: 'webp', quality: 83 });
+const rabbit = await getImage({ src: finishedRabbit, width: 850, format: 'webp', quality: 92 });
 ---
 
 <section id="tejido" class="crochet-sequence" data-crochet aria-labelledby="crochet-title">
@@ -10,7 +10,7 @@ const sprite = await getImage({ src: frames, format: 'webp', quality: 83 });
     <div class="crochet-panel" data-crochet-panel>
       <div
         class="crochet-frame"
-        style={`--crochet-sprite: url("${sprite.src}")`}
+        style={`--crochet-photo: url("${rabbit.src}")`}
         role="img"
         aria-label="Una hebra de algodón crema se convierte en un conejo de crochet con bufanda borgoña"
       ></div>
@@ -94,9 +94,7 @@ const sprite = await getImage({ src: frames, format: 'webp', quality: 83 });
     height: min(49svh, 28rem);
     aspect-ratio: 9 / 8;
     transform: translate(-50%, -50%);
-    background: #d5c2ad var(--crochet-sprite) 100% 100% / 400% 300% no-repeat;
-    mask-image: linear-gradient(90deg, transparent, #000 19%, #000 81%, transparent), linear-gradient(180deg, transparent, #000 8%, #000 87%, transparent);
-    mask-composite: intersect;
+    background: var(--crochet-photo) center / contain no-repeat;
   }
 
   .crochet-loader { display: none; position: absolute; z-index: 2; inset: 0; place-content: center; justify-items: center; gap: 0.65rem; background: #f7ede0 var(--brand-geometric) center / min(90vw, 41rem) auto repeat; background-blend-mode: multiply; color: var(--brand-burgundy); font-size: 0.9rem; pointer-events: none; }
@@ -145,9 +143,11 @@ const sprite = await getImage({ src: frames, format: 'webp', quality: 83 });
 
 <script>
   const stages = [
-    { start: 0.68, label: 'Los detalles' },
-    { start: 0.38, label: 'El cuerpo' },
-    { start: 0.13, label: 'Las puntadas' },
+    { start: 0.9, label: 'La bufanda' },
+    { start: 0.7, label: 'El montaje' },
+    { start: 0.5, label: 'Las piezas' },
+    { start: 0.3, label: 'El cuerpo' },
+    { start: 0.1, label: 'El anillo' },
   ];
 
   for (const section of document.querySelectorAll<HTMLElement>('[data-crochet]')) {

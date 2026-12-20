@@ -1,11 +1,17 @@
 ---
 import { getImage } from 'astro:assets';
-import sheet from '../assets/landing/storyboard-transparente.png';
+import type { ImageMetadata } from 'astro';
+import { storyboardFrames } from '../scripts/storyboard-frames';
 
-const art = await getImage({ src: sheet, format: 'webp', quality: 88 });
+const sources = import.meta.glob<{ default: ImageMetadata }>('../assets/landing/storyboard/*.png', { eager: true });
+const optimizedFrames = await Promise.all(storyboardFrames.map(async (frame) => {
+  const source = sources[`../assets/landing/storyboard/${frame.file}.png`].default;
+  const image = await getImage({ src: source, width: Math.min(1200, source.width), format: 'webp', quality: 93 });
+  return image.src;
+}));
 ---
 
-<div class="story-art" data-story-art={art.src} aria-hidden="true">
+<div class="story-art" data-story-art={JSON.stringify(optimizedFrames)} aria-hidden="true">
   <canvas width="1120" height="820"></canvas>
 </div>
 
@@ -29,11 +35,39 @@ const art = await getImage({ src: sheet, format: 'webp', quality: 88 });
 </style>
 
 <script>
-  // The frame with the missing scarf is skipped. Offsets register the rabbit as the box enters.
-  const frames = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15];
-  const offsets: Record<number, number> = { 8: -65, 9: -185 };
-  const columns = 4;
-  const drawSize = 690;
+  import { storyboardFrames } from '../scripts/storyboard-frames';
+
+  function contentBounds(image: HTMLImageElement) {
+    // Sample the alpha channel once so different transparent margins never move the piece.
+    const sample = document.createElement('canvas');
+    const size = 96;
+    sample.width = sample.height = size;
+    const brush = sample.getContext('2d', { willReadFrequently: true });
+    if (!brush) return [0, 0, image.naturalWidth, image.naturalHeight] as const;
+
+    brush.drawImage(image, 0, 0, size, size);
+    const pixels = brush.getImageData(0, 0, size, size).data;
+    let left = size;
+    let top = size;
+    let right = -1;
+    let bottom = -1;
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        if (pixels[(y * size + x) * 4 + 3] < 180) continue;
+        left = Math.min(left, x);
+        top = Math.min(top, y);
+        right = Math.max(right, x);
+        bottom = Math.max(bottom, y);
+      }
+    }
+    if (right < left) return [0, 0, image.naturalWidth, image.naturalHeight] as const;
+    left = Math.max(0, left - 3);
+    right = Math.min(size, right + 4);
+    top = Math.max(0, top - 3);
+    bottom = Math.min(size, bottom + 4);
+    return [left / size * image.naturalWidth, top / size * image.naturalHeight,
+      (right - left) / size * image.naturalWidth, (bottom - top) / size * image.naturalHeight] as const;
+  }
 
   for (const layer of document.querySelectorAll<HTMLElement>('[data-story-art]')) {
     const runway = layer.closest<HTMLElement>('[data-scene-runway]');
@@ -41,76 +75,72 @@ const art = await getImage({ src: sheet, format: 'webp', quality: 88 });
     const brush = canvas?.getContext('2d');
     if (!runway || !canvas || !brush || !layer.dataset.storyArt) continue;
 
-    const image = new Image();
-    const tiles: HTMLCanvasElement[] = [];
-    let failed = false;
-    let previous = -1;
-
-    const prepareTiles = () => {
-      const width = image.naturalWidth / columns;
-      const height = image.naturalHeight / columns;
-      for (const frame of frames) {
-        const tile = document.createElement('canvas');
-        tile.width = Math.floor(width);
-        tile.height = Math.floor(height);
-        const context = tile.getContext('2d');
-        if (!context) return;
-        const left = frame % columns * width;
-        const top = Math.floor(frame / columns) * height;
-        context.drawImage(image, left + 2, top + 2, width - 4, height - 4, 0, 0, tile.width, tile.height);
-        context.globalCompositeOperation = 'destination-in';
-        const fadeEdges = (horizontal: boolean) => {
-          const edge = horizontal ? tile.width : tile.height;
-          const feather = context.createLinearGradient(0, 0, horizontal ? edge : 0, horizontal ? 0 : edge);
-          feather.addColorStop(0, 'transparent');
-          feather.addColorStop(0.08, '#000');
-          feather.addColorStop(0.92, '#000');
-          feather.addColorStop(1, 'transparent');
-          context.fillStyle = feather;
-          context.fillRect(0, 0, tile.width, tile.height);
-        };
-        fadeEdges(true);
-        fadeEdges(false);
-        tiles.push(tile);
-      }
-    };
+    const sources: string[] = JSON.parse(layer.dataset.storyArt);
+    const requested = new Set<number>();
+    const failed = new Set<number>();
+    const ready = new Map<number, { image: HTMLImageElement; bounds: ReturnType<typeof contentBounds> }>();
+    let signature = '';
 
     const draw = (index: number, opacity: number) => {
-      const tile = tiles[index];
-      const frame = frames[index];
+      const picture = ready.get(index);
+      if (!picture) return;
+      const frame = storyboardFrames[index];
+      const [, , sourceWidth, sourceHeight] = picture.bounds;
+      const scale = Math.min(frame.width / sourceWidth, frame.height / sourceHeight);
+      const width = sourceWidth * scale;
+      const height = sourceHeight * scale;
+      const anchor = index === 6 ? 0.66 : 0.5;
       brush.globalAlpha = opacity;
-      brush.drawImage(tile, (canvas.width - drawSize) / 2 + (offsets[frame] ?? 0),
-        (canvas.height - drawSize) / 2, drawSize, drawSize);
+      brush.drawImage(picture.image, ...picture.bounds, canvas.width / 2 - width * anchor, frame.floor - height, width, height);
+    };
+
+    const load = (index: number, priority: 'high' | 'low') => {
+      if (!sources[index] || requested.has(index)) return;
+      requested.add(index);
+      const image = new Image();
+      image.fetchPriority = priority;
+      image.addEventListener('load', () => {
+        ready.set(index, { image, bounds: contentBounds(image) });
+        sync();
+      }, { once: true });
+      image.addEventListener('error', () => { failed.add(index); sync(); }, { once: true });
+      image.src = sources[index];
     };
 
     const sync = () => {
-      const position = Number(runway.dataset.artPosition ?? 0);
-      const ready = tiles.length === frames.length;
-      runway.toggleAttribute('data-art-loading', runway.hasAttribute('data-cinematic') && !failed && !ready);
-      if (!ready) return;
-      runway.dataset.artReady = '';
-      if (position === previous) return;
+      if (!runway.hasAttribute('data-cinematic')) return;
+      const position = Math.max(0, Math.min(Number(runway.dataset.artPosition ?? 0), sources.length - 1));
+      const first = Math.floor(position);
+      const next = Math.min(first + 1, sources.length - 1);
+      load(first, 'high');
+      load(next, 'high');
+      load(next + 1, 'low');
+      load(next + 2, 'low');
+      load(first - 1, 'low');
 
-      const index = Math.floor(position);
-      const amount = position - index;
-      const fade = amount * amount * (3 - 2 * amount);
+      const firstReady = ready.has(first);
+      const nextReady = ready.has(next);
+      runway.toggleAttribute('data-art-loading', !ready.size && (!failed.has(first) || !failed.has(next)));
+      if (!firstReady && !nextReady) return;
+      runway.dataset.artReady = '';
+
+      const fraction = position - first;
+      const edge = Math.max(0, Math.min(1, (fraction - 0.24) / 0.52));
+      const blend = edge * edge * (3 - 2 * edge);
+      const opacity = firstReady && nextReady && first !== next ? blend : firstReady ? 0 : 1;
+      const current = `${first}:${next}:${opacity}`;
+      if (current === signature) return;
+      signature = current;
+
       brush.clearRect(0, 0, canvas.width, canvas.height);
       brush.globalCompositeOperation = 'lighter';
-      draw(index, 1 - fade);
-      if (fade > 0 && index + 1 < frames.length) draw(index + 1, fade);
+      if (opacity < 1) draw(first, 1 - opacity);
+      if (opacity > 0) draw(next, opacity);
       brush.globalCompositeOperation = 'source-over';
       brush.globalAlpha = 1;
-      previous = position;
     };
 
     runway.addEventListener('jheiky:story-art', sync);
-    image.addEventListener('load', () => {
-      prepareTiles();
-      failed = tiles.length !== frames.length;
-      sync();
-    }, { once: true });
-    image.addEventListener('error', () => { failed = true; sync(); }, { once: true });
-    image.src = layer.dataset.storyArt;
     sync();
   }
 </script>

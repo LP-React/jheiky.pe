@@ -1,4 +1,5 @@
 import { scroll } from 'motion';
+import { finishedRabbitIndex, storyboardFrames } from './storyboard-frames';
 
 // Each stop is where its chapter has fully arrived. The preceding interval is the fade.
 const chapterStops = [0, 0.33, 0.70, 0.87];
@@ -85,7 +86,8 @@ export function mountSceneTimeline(runway: HTMLElement) {
     progressBar?.style.setProperty('transform', `scaleX(${progress})`);
     const knitting = clamp(progress / knittingEnd);
     const packing = clamp((progress - knittingEnd) / (packingEnd - knittingEnd));
-    runway.dataset.artPosition = String((knitting + packing) * 7);
+    const packingFrames = storyboardFrames.length - finishedRabbitIndex - 1;
+    runway.dataset.artPosition = String(knitting * finishedRabbitIndex + packing * packingFrames);
     runway.style.setProperty('--art-opacity', String(outgoing > 1 ? 0 : outgoing === 1 ? 1 - blend : 1));
     runway.style.setProperty('--art-compose', String(clamp((packing - 0.2) / 0.35)));
     runway.dispatchEvent(new Event('jheiky:story-art'));
