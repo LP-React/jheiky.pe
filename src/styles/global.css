@@ -1,0 +1,42 @@
+:root {
+  --brand-cream: #fdf6f0;
+  --brand-burgundy: #95251f;
+  --brand-sand-gold: #dbaa68;
+  --text-color: #33251f;
+  font-family: system-ui, sans-serif;
+  color: var(--text-color);
+  background: var(--brand-cream);
+  line-height: 1.6;
+}
+
+body { margin: 0; }
+a { color: inherit; }
+a:focus-visible, select:focus-visible { outline: 2px solid var(--brand-burgundy); outline-offset: 4px; }
+h1, h2, p { margin: 0; }
+h1, h2 { color: var(--brand-burgundy); }
+h1 { max-width: 16ch; margin-bottom: 1.5rem; font: 500 clamp(2.5rem, 7vw, 5rem)/1.08 Georgia, serif; }
+h2 { font: 500 1.5rem/1.25 Georgia, serif; }
+
+.container { width: min(68rem, calc(100% - 2.5rem)); margin-inline: auto; }
+.site-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; padding-block: 1.25rem; }
+.site-header nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+.site-header a { text-decoration: none; }
+.site-header a:hover, .site-header [aria-current='page'] { text-decoration: underline; text-underline-offset: 0.3em; }
+.wordmark { color: var(--brand-burgundy); font: 500 1.75rem/1 Georgia, serif; }
+main { padding-block: clamp(2rem, 9vw, 6rem); }
+.skip-link { position: absolute; z-index: 10; inset: 0 auto auto 1rem; padding: 0.5rem; background: #fff; transform: translateY(-110%); }
+.skip-link:focus { transform: translateY(0.5rem); }
+
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
+.card { padding: 1.25rem; border: 1px solid #e2d3c6; border-radius: 0.75rem; background: #fffdf9; text-decoration: none; }
+a.card:hover { border-color: var(--brand-burgundy); }
+.card p { margin-top: 0.35rem; }
+.category-filter { display: inline-flex; align-items: center; gap: 0.75rem; }
+.category-filter select { padding: 0.45rem 0.75rem; border: 1px solid #937966; border-radius: 0.35rem; background: #fffdf9; color: inherit; font: inherit; }
+.material-list { padding: 0; list-style: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation-duration: 170ms; }
+  ::view-transition-new(root) { animation-duration: 270ms; }
+}

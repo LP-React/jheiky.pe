@@ -1,0 +1,15 @@
+---
+import MaterialFilter from '../components/MaterialFilter.vue';
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+const materials = [
+  { name: 'Hilo de algodón', category: 'Hilos' },
+  { name: 'Ojos de seguridad', category: 'Accesorios' },
+  { name: 'Gancho de crochet', category: 'Herramientas' },
+];
+---
+
+<SiteLayout title="Materiales" description="Explora los tipos de materiales para tejer amigurumis.">
+  <h1>Materiales</h1>
+  <MaterialFilter materials={materials} client:load />
+</SiteLayout>

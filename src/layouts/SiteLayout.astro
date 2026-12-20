@@ -1,0 +1,46 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  variant?: 'landing';
+}
+
+const { title, description, variant } = Astro.props;
+const links = [
+  { href: '/', label: 'Inicio' },
+  { href: '/amigurumis/', label: 'Amigurumis' },
+  { href: '/materiales/', label: 'Materiales' },
+];
+const currentPath = Astro.url.pathname.replace(/\/$/, '');
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title} | Jheiky</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <slot name="header">
+      <header class="site-header container">
+        <a class="wordmark" href="/">Jheiky</a>
+        <nav aria-label="Principal">
+          {links.map(({ href, label }) => (
+            <a href={href} aria-current={currentPath === href.replace(/\/$/, '') ? 'page' : undefined}>
+              {label}
+            </a>
+          ))}
+        </nav>
+      </header>
+    </slot>
+    <main id="contenido" class={variant === 'landing' ? 'landing-main' : 'container'} tabindex="-1">
+      <slot />
+    </main>
+    <slot name="footer" />
+  </body>
+</html>
