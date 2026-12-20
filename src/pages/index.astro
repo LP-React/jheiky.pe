@@ -1,0 +1,129 @@
+---
+import { Image } from 'astro:assets';
+import '@fontsource-variable/baloo-2';
+import '@fontsource-variable/comfortaa';
+import '../styles/landing.css';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import CrochetSequence from '../components/CrochetSequence.astro';
+import AmigurumiShelf from '../components/AmigurumiShelf.astro';
+import entrega from '../assets/landing/entrega.png';
+import regalo from '../assets/landing/regalo.png';
+import taller from '../assets/landing/taller.png';
+
+const whatsapp = 'https://wa.me/51974830589';
+const initialMessage = 'Hola, Jheiky. Quisiera consultar por un amigurumi para regalar.';
+
+const pieces = [
+  { name: 'Conejo', detail: 'Orejas largas y un lazo borgoña.', x: 16.5, position: 6 },
+  { name: 'Oso', detail: 'Tejido color caramelo y un lazo arena.', x: 39, position: 36 },
+  { name: 'Zorro', detail: 'Tonos terracota y una bufanda borgoña.', x: 60.5, position: 64 },
+  { name: 'Oveja', detail: 'Textura rizada en crema y patas color arena.', x: 84, position: 94 },
+];
+---
+
+<SiteLayout
+  title="Amigurumis para regalar"
+  description="Amigurumis tejidos a mano para regalar. Explora el estante de Jheiky y cuéntanos qué detalle haría especial tu regalo."
+  variant="landing"
+>
+  <header slot="header" class="experience-header">
+    <a class="landing-brand" href="#tejido" aria-label="Jheiky, inicio">Jheiky<span aria-hidden="true">.</span></a>
+    <nav aria-label="Principal">
+      <a href="#estante">Estante</a>
+      <a href="#contacto">Contacto <span aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="reading-progress" aria-hidden="true"></div>
+  </header>
+
+  <div class="scene-runway" data-scene-runway>
+    <div class="scene-viewport" data-scene-viewport>
+      <CrochetSequence />
+    
+      <section id="regalo" class="experience-scene gift-scene" aria-labelledby="gift-title">
+        <div class="scene-image" aria-hidden="true">
+          <Image src={entrega} alt="" widths={[600, 1000, 1600]} sizes="100vw" format="webp" />
+        </div>
+        <div class="scene-image gift-interior">
+          <Image src={regalo} alt="Un conejo tejido en su caja de regalo con una tarjeta de cuidados" widths={[600, 1000, 1600]} sizes="100vw" format="webp" />
+        </div>
+        <div class="landing-shell scene-layout">
+          <div class="scene-copy">
+            <h2 id="gift-title">Para alguien.</h2>
+            <details class="gift-reveal">
+              <summary class="landing-button"><span>Abrir la caja</span><span>Ver la entrega</span> <span aria-hidden="true">↗</span></summary>
+              <p>«Para que tengas un abrazo mío cerca».</p>
+            </details>
+          </div>
+          <a class="scene-next" href="#taller" aria-label="Continuar al taller">↓</a>
+        </div>
+      </section>
+    
+      <section id="taller" class="experience-scene atelier-scene" aria-labelledby="atelier-title">
+        <div class="scene-image">
+          <Image src={taller} alt="Manos tejiendo una pieza de crochet junto a ovillos crema y borgoña" widths={[600, 1000, 1600]} sizes="100vw" format="webp" />
+        </div>
+        <div class="landing-shell scene-layout">
+          <div class="scene-copy">
+            <h2 id="atelier-title">En el taller.</h2>
+            <p>Así empezó Jheiky, con Jheryka, un gancho y las ganas de hacer regalos a mano.</p>
+            <a class="landing-text-link" href="/materiales/">Ver materiales <span aria-hidden="true">↗</span></a>
+          </div>
+          <a class="scene-next" href="#estante" aria-label="Continuar al estante">↓</a>
+        </div>
+      </section>
+    
+      <AmigurumiShelf {pieces} />
+    
+      <section id="contacto" class="experience-scene contact-scene" aria-labelledby="contact-title">
+        <div class="landing-shell contact-layout">
+          <div>
+            <h2 id="contact-title">¿En quién estás pensando?</h2>
+            <p>Puede empezar con una pieza del estante o con una idea tuya.</p>
+          </div>
+          <form class="contact-form" action={whatsapp} method="get" target="_blank" data-contact-form>
+            <label for="regalo-pieza">Pieza</label>
+            <select id="regalo-pieza" data-contact-piece>
+              <option value="">Aún no elijo</option>
+              {pieces.map(({ name }) => <option value={name}>{name}</option>)}
+            </select>
+            <label for="regalo-detalle">¿Qué detalle haría que se sintiera suyo? <span>(opcional)</span></label>
+            <textarea id="regalo-detalle" rows="3" maxlength="240" data-contact-detail></textarea>
+            <input type="hidden" name="text" value={initialMessage} data-contact-message />
+            <button class="landing-button" type="submit">Conversar por WhatsApp <span aria-hidden="true">↗</span></button>
+          </form>
+        </div>
+        <a href="#tejido" class="scene-next" aria-label="Volver al inicio">↑</a>
+      </section>
+    </div>
+    <div class="scene-anchors" data-scene-anchors></div>
+  </div>
+</SiteLayout>
+
+<script>
+  import { mountSceneTimeline } from '../scripts/scene-timeline';
+
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  const piece = form?.querySelector<HTMLSelectElement>('[data-contact-piece]');
+  const detail = form?.querySelector<HTMLTextAreaElement>('[data-contact-detail]');
+  const message = form?.querySelector<HTMLInputElement>('[data-contact-message]');
+
+  if (form && piece && detail && message) {
+    const updateMessage = () => {
+      const introduction = piece.value
+        ? `Hola, Jheiky. Vi el diseño «${piece.value}» y quisiera consultar por un regalo.`
+        : 'Hola, Jheiky. Quisiera consultar por un amigurumi para regalar.';
+      const personalization = detail.value.trim();
+      message.value = personalization ? `${introduction}\n\nEl detalle que tengo en mente: ${personalization}` : introduction;
+    };
+    document.addEventListener('jheiky:select-piece', (event) => {
+      if (!(event instanceof CustomEvent)) return;
+      piece.value = event.detail;
+      updateMessage();
+    });
+    form.addEventListener('submit', updateMessage);
+    form.addEventListener('input', updateMessage);
+  }
+
+  const runway = document.querySelector<HTMLElement>('[data-scene-runway]');
+  if (runway) mountSceneTimeline(runway);
+</script>
