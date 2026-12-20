@@ -1,0 +1,113 @@
+---
+import { Image, getImage } from 'astro:assets';
+import shelf from '../assets/landing/estante.png';
+
+interface Props {
+  pieces: { name: string; detail: string; x: number; position: number }[];
+}
+
+const { pieces } = Astro.props;
+const closeup = await getImage({ src: shelf, format: 'webp', width: 1774, quality: 85 });
+---
+
+<section id="estante" class="experience-scene shelf-scene" aria-labelledby="shelf-title" data-shelf>
+  <div class="landing-shell shelf-heading">
+    <h2 id="shelf-title">El estante.</h2>
+    <p class="shelf-hint"><span>Desliza y elige</span><span>Elige</span> una pieza.</p>
+  </div>
+  <div class="shelf-scroll" aria-label="Estante de amigurumis">
+    <div class="shelf-rail">
+      <Image src={shelf} alt="Un conejo, un oso, un zorro y una oveja tejidos, juntos en un estante de madera" widths={[900, 1400, 1774]} sizes="(max-width: 860px) 860px, 100vw" format="webp" />
+      {pieces.map(({ name, detail, x, position }) => (
+        <button class="shelf-piece" type="button" style={`--piece-x: ${x}%`} data-piece={name} data-description={detail} data-position={position} aria-haspopup="dialog" hidden>
+          <span>{name} <span aria-hidden="true">↗</span></span>
+        </button>
+      ))}
+    </div>
+  </div>
+  <div class="landing-shell shelf-footer">
+    <a href="#contacto" class="landing-text-link">Tengo otra idea <span aria-hidden="true">↗</span></a>
+  </div>
+
+  <dialog class="shelf-detail" aria-labelledby="piece-name">
+    <div class="piece-layout">
+      <div class="piece-closeup" data-closeup style={`--shelf-photo: url("${closeup.src}")`} role="img"></div>
+      <div class="piece-description">
+        <h2 id="piece-name" data-piece-name></h2>
+        <p data-piece-description></p>
+        <a href="#contacto" class="landing-button" data-piece-select>Consultar por esta pieza <span aria-hidden="true">↗</span></a>
+      </div>
+      <button class="piece-dismiss" type="button" aria-label="Cerrar detalle" autofocus>×</button>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  for (const shelf of document.querySelectorAll('[data-shelf]')) {
+    const dialog = shelf.querySelector('dialog');
+    const closeup = shelf.querySelector<HTMLElement>('[data-closeup]');
+    const name = shelf.querySelector<HTMLElement>('[data-piece-name]');
+    const description = shelf.querySelector<HTMLElement>('[data-piece-description]');
+    const selection = shelf.querySelector('[data-piece-select]');
+    const dismiss = shelf.querySelector<HTMLButtonElement>('.piece-dismiss');
+    if (!dialog || !closeup || !name || !description || !selection || !dismiss) continue;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let selected: HTMLButtonElement | undefined;
+    let effect: Animation | undefined;
+    let closing = false;
+
+    const keyframeFor = (source: DOMRect, destination: DOMRect) => ({
+      transform: `translate(${source.left - destination.left}px, ${source.top - destination.top}px) scale(${source.width / destination.width}, ${source.height / destination.height})`,
+      borderRadius: '12px',
+    });
+
+    for (const button of shelf.querySelectorAll<HTMLButtonElement>('[data-piece]')) {
+      button.hidden = false;
+      button.addEventListener('click', () => {
+        const source = button.getBoundingClientRect();
+        selected = button;
+        closing = false;
+        name.textContent = button.dataset.piece ?? '';
+        description.textContent = button.dataset.description ?? '';
+        closeup.setAttribute('aria-label', name.textContent);
+        closeup.style.setProperty('--piece-position', `${button.dataset.position}%`);
+        dialog.showModal();
+        if (reducedMotion.matches) return;
+        effect = closeup.animate([keyframeFor(source, closeup.getBoundingClientRect()), { transform: 'none' }], {
+          duration: 530,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        });
+      });
+    }
+
+    const closeDetail = async () => {
+      if (!dialog.open || closing) return;
+      closing = true;
+      effect?.finish();
+      if (selected && !reducedMotion.matches) {
+        effect = closeup.animate([{ transform: 'none' }, keyframeFor(selected.getBoundingClientRect(), closeup.getBoundingClientRect())], {
+          duration: 250,
+          easing: 'cubic-bezier(0.4, 0, 0.7, 1)',
+        });
+        await effect.finished.catch(() => {});
+      }
+      dialog.close();
+    };
+
+    dismiss.addEventListener('click', closeDetail);
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      void closeDetail();
+    });
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) void closeDetail();
+    });
+    selection.addEventListener('click', () => {
+      if (!selected) return;
+      document.dispatchEvent(new CustomEvent('jheiky:select-piece', { detail: selected.dataset.piece }));
+      effect?.cancel();
+      dialog.close();
+    });
+  }
+</script>

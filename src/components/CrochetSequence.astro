@@ -1,0 +1,223 @@
+---
+import { getImage } from 'astro:assets';
+import frames from '../assets/landing/secuencia-tejido.png';
+
+const sprite = await getImage({ src: frames, format: 'webp', quality: 83 });
+---
+
+<section id="tejido" class="crochet-sequence" data-crochet aria-labelledby="crochet-title">
+  <div class="crochet-stage">
+    <div class="crochet-panel" data-crochet-panel>
+      <div
+        class="crochet-frame"
+        data-crochet-frame
+        data-sprite={sprite.src}
+        style={`--crochet-sprite: url("${sprite.src}")`}
+        role="img"
+        aria-label="Secuencia ilustrada de una hebra de algodón crema que se convierte en un conejo de crochet con lazo borgoña"
+      >
+        <canvas width="768" height="682" aria-hidden="true"></canvas>
+      </div>
+
+      <div class="landing-shell crochet-layout">
+        <div class="crochet-copy">
+          <p class="landing-eyebrow">Amigurumis tejidos a mano</p>
+          <h1 id="crochet-title">Pensé en ti.</h1>
+          <p class="crochet-description">Su color favorito, una fecha o ese detalle que solo ustedes entienden.</p>
+          <a class="landing-text-link" href="#estante">Ver el estante <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="crochet-controls" aria-hidden="true">
+          <span data-crochet-label>El amigurumi</span>
+          <span class="crochet-track"><span data-crochet-progress></span></span>
+          <span>Desliza ↓</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .crochet-sequence { background: var(--brand-cream); }
+  .crochet-sequence[id] { scroll-margin-top: 5rem; }
+  .crochet-stage { height: 100svh; min-height: 26rem; }
+
+  .crochet-panel {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    height: 100%;
+    background: radial-gradient(ellipse at 76% 64%, #c9b29d, #e4d3c0 62%, #ebdccc);
+    transform: scale(var(--crochet-scale, 1));
+    transform-origin: center;
+    border-radius: var(--crochet-radius, 0px);
+  }
+
+  .crochet-panel::after {
+    content: '';
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at var(--crochet-light, 60% 40%), #fff3 0%, transparent 44%);
+  }
+
+  [data-active] .crochet-panel { will-change: transform; }
+
+  .crochet-layout {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    align-items: start;
+    height: 100%;
+    box-sizing: border-box;
+    padding-block: clamp(1.75rem, 5vh, 4rem);
+  }
+
+  .crochet-copy { display: grid; align-self: center; justify-items: start; gap: 1rem; }
+  .crochet-copy h1 { max-width: 10ch; margin: 0; }
+  .crochet-description { max-width: 33ch; color: var(--landing-ink); }
+
+  .crochet-frame {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    height: 100%;
+    aspect-ratio: 9 / 8;
+    transform: translateX(5%);
+    background: #d5c2ad var(--crochet-sprite) 100% 100% / 400% 300% no-repeat;
+    mask-image: linear-gradient(to right, transparent 3%, #000 31%);
+  }
+
+  .crochet-frame canvas { display: block; width: 100%; height: 100%; visibility: hidden; }
+  [data-active] .crochet-frame { background-position: 0 0; }
+  [data-active] .crochet-frame canvas { visibility: visible; }
+
+  .crochet-controls {
+    display: none;
+    grid-template-columns: max-content minmax(4rem, 1fr) max-content;
+    align-items: center;
+    gap: 0.75rem;
+    width: min(100%, 22rem);
+    color: var(--brand-burgundy);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  [data-active] .crochet-controls { display: grid; }
+  .crochet-track { height: 2px; background: #cfb5a0; }
+  .crochet-track span { display: block; height: 100%; background: var(--brand-burgundy); transform: scaleX(0); transform-origin: left; }
+
+  @media (max-width: 760px), (max-aspect-ratio: 1/1) {
+    .crochet-layout { padding-block: clamp(5rem, 12vh, 7rem) 1.25rem; }
+    .crochet-copy { align-self: start; gap: 0.65rem; }
+    .crochet-copy h1 { max-width: 12ch; font-size: clamp(2.7rem, 12vw, 5.2rem); }
+    .crochet-description { font-size: 0.9rem; }
+    .crochet-frame {
+      right: 50%;
+      height: 65%;
+      transform: translateX(50%);
+      mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 91%, transparent);
+    }
+    .crochet-controls { font-size: 0.72rem; }
+  }
+
+  @media (max-width: 760px) {
+    .crochet-sequence[id]:not([data-active]) { scroll-margin-top: 4rem; }
+  }
+
+  @media (max-height: 480px) {
+    .crochet-stage { height: 31rem; }
+  }
+</style>
+
+<script>
+  const stages = [
+    { start: 8, label: 'Los detalles' },
+    { start: 5, label: 'El cuerpo' },
+    { start: 2, label: 'Las puntadas' },
+  ];
+  const columnCount = 4;
+  const rowCount = 3;
+  const frameCount = columnCount * rowCount;
+  const knittingEnds = 0.71;
+  const frameSettles = 0.91;
+
+  for (const section of document.querySelectorAll<HTMLElement>('[data-crochet]')) {
+    const frame = section.querySelector<HTMLElement>('[data-crochet-frame]');
+    const panel = section.querySelector<HTMLElement>('[data-crochet-panel]');
+    const canvas = frame?.querySelector('canvas');
+    const context = canvas?.getContext('2d', { alpha: false });
+    const label = section.querySelector<HTMLElement>('[data-crochet-label]');
+    const progressBar = section.querySelector<HTMLElement>('[data-crochet-progress]');
+    if (!frame?.dataset.sprite || !panel || !canvas || !context || !label || !progressBar) continue;
+
+    const sprite = new Image();
+    let currentStage = '';
+    let previousFrameProgress = -1;
+    let previousContraction = -1;
+
+    const drawFrame = (index: number, alpha = 1) => {
+      const width = sprite.naturalWidth / columnCount;
+      const height = sprite.naturalHeight / rowCount;
+      const left = index % columnCount * width;
+      const top = Math.floor(index / columnCount) * height;
+      context.globalAlpha = alpha;
+      context.drawImage(sprite, left + 1, top + 1, width - 2, height - 2, 0, 0, canvas.width, canvas.height);
+      context.globalAlpha = 1;
+    };
+
+    const paint = (progress: number) => {
+      const contraction = Math.max(0, Math.min((progress - knittingEnds) / (frameSettles - knittingEnds), 1));
+      if (contraction !== previousContraction) {
+        const eased = contraction * contraction * (3 - 2 * contraction);
+        panel.style.setProperty('--crochet-scale', `${1 - eased * 0.25}`);
+        panel.style.setProperty('--crochet-radius', `${eased * 14}px`);
+        previousContraction = contraction;
+      }
+
+      const frameProgress = Math.min(progress / knittingEnds, 1);
+      if (frameProgress === previousFrameProgress) return;
+      previousFrameProgress = frameProgress;
+      const position = frameProgress * (frameCount - 1);
+      const first = Math.floor(position);
+      const blend = position - first;
+      drawFrame(first);
+      if (first < frameCount - 1 && blend > 0) {
+        drawFrame(first + 1, blend * blend * (3 - 2 * blend));
+      }
+      progressBar.style.transform = `scaleX(${frameProgress})`;
+      const stage = frameProgress === 1 ? 'El amigurumi' : stages.find(({ start }) => position >= start)?.label ?? 'La hebra';
+      if (stage !== currentStage) {
+        currentStage = stage;
+        label.textContent = stage;
+      }
+    };
+
+    const sync = () => {
+      if (section.dataset.progress === undefined) {
+        panel.style.removeProperty('--crochet-scale');
+        panel.style.removeProperty('--crochet-radius');
+        previousContraction = -1;
+        previousFrameProgress = -1;
+        delete section.dataset.active;
+        return;
+      }
+      if (!sprite.naturalWidth) return;
+      section.dataset.active = 'true';
+      paint(Number(section.dataset.progress));
+    };
+
+    section.addEventListener('jheiky:crochet-progress', sync);
+    sprite.addEventListener('load', sync, { once: true });
+    sprite.src = frame.dataset.sprite;
+
+    panel.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse' || !section.hasAttribute('data-active')) return;
+      const bounds = panel.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width * 100;
+      const y = (event.clientY - bounds.top) / bounds.height * 100;
+      panel.style.setProperty('--crochet-light', `${x}% ${y}%`);
+    }, { passive: true });
+  }
+</script>
