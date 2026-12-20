@@ -1,32 +1,33 @@
 ---
 import { Image, getImage } from 'astro:assets';
-import shelf from '../assets/landing/estante.png';
+import shelf from '../assets/landing/estante-clasicos.png';
 
 interface Props {
-  pieces: { name: string; detail: string; x: number; position: number }[];
+  pieces: { name: string; detail: string; x: number; row: number; position: number }[];
 }
 
 const { pieces } = Astro.props;
-const closeup = await getImage({ src: shelf, format: 'webp', width: 1774, quality: 85 });
+const closeup = await getImage({ src: shelf, format: 'webp', width: 1536, quality: 85 });
 ---
 
 <section id="estante" class="experience-scene shelf-scene" aria-labelledby="shelf-title" data-shelf>
   <div class="landing-shell shelf-heading">
-    <h2 id="shelf-title">El estante.</h2>
+    <h2 id="shelf-title">Los clásicos.</h2>
     <p class="shelf-hint"><span>Desliza y elige</span><span>Elige</span> una pieza.</p>
   </div>
   <div class="shelf-scroll" aria-label="Estante de amigurumis">
     <div class="shelf-rail">
-      <Image src={shelf} alt="Un conejo, un oso, un zorro y una oveja tejidos, juntos en un estante de madera" widths={[900, 1400, 1774]} sizes="(max-width: 860px) 860px, 100vw" format="webp" />
-      {pieces.map(({ name, detail, x, position }) => (
-        <button class="shelf-piece" type="button" style={`--piece-x: ${x}%`} data-piece={name} data-description={detail} data-position={position} aria-haspopup="dialog" hidden>
+      <Image src={shelf} alt="Diez amigurumis clásicos en dos repisas de madera" widths={[820, 1200, 1536]} sizes="(max-width: 680px) 610px, 100vw" format="webp" />
+      {pieces.map(({ name, detail, x, row, position }) => (
+        <button class="shelf-piece" type="button" style={`--piece-x: ${x}%`} data-row={row} data-piece={name} data-description={detail} data-position={position} aria-haspopup="dialog" hidden>
           <span>{name} <span aria-hidden="true">↗</span></span>
         </button>
       ))}
     </div>
   </div>
   <div class="landing-shell shelf-footer">
-    <a href="#contacto" class="landing-text-link">Tengo otra idea <span aria-hidden="true">↗</span></a>
+    <a href="/materiales/" class="landing-text-link">Materiales <span aria-hidden="true">↗</span></a>
+    <a href="#contacto" class="landing-button" data-custom-order>Quiero crear un personaje <span aria-hidden="true">↗</span></a>
   </div>
 
   <dialog class="shelf-detail" aria-labelledby="piece-name">
@@ -72,6 +73,7 @@ const closeup = await getImage({ src: shelf, format: 'webp', width: 1774, qualit
         description.textContent = button.dataset.description ?? '';
         closeup.setAttribute('aria-label', name.textContent);
         closeup.style.setProperty('--piece-position', `${button.dataset.position}%`);
+        closeup.style.setProperty('--piece-row', button.dataset.row === '0' ? '16%' : '84%');
         dialog.showModal();
         if (reducedMotion.matches) return;
         effect = closeup.animate([keyframeFor(source, closeup.getBoundingClientRect()), { transform: 'none' }], {

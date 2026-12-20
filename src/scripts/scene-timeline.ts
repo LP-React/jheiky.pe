@@ -1,7 +1,7 @@
 import { scroll } from 'motion';
 
 // Each stop is where its chapter has fully arrived. The preceding interval is the fade.
-const chapterStops = [0, 0.38, 0.55, 0.72, 0.89];
+const chapterStops = [0, 0.36, 0.61, 0.85];
 const fadeLength = 0.078;
 const clamp = (progress: number) => Math.min(1, Math.max(0, progress));
 
@@ -21,6 +21,7 @@ export function mountSceneTimeline(runway: HTMLElement) {
   let previousTime = 0;
   let frame = 0;
   let crochetProgress: number | null = null;
+  let giftProgress: number | null = null;
 
   const paintCrochet = (progress: number | null) => {
     if (progress === crochetProgress) return;
@@ -29,6 +30,21 @@ export function mountSceneTimeline(runway: HTMLElement) {
     if (progress === null) delete crochet.dataset.progress;
     else crochet.dataset.progress = String(progress);
     crochet.dispatchEvent(new CustomEvent('jheiky:crochet-progress', { detail: progress }));
+  };
+
+  const paintGift = (progress: number | null) => {
+    if (giftProgress === progress) return;
+    giftProgress = progress;
+    const gift = scenes[1];
+    const properties = ['--ink-first', '--ink-second', '--ink-third', '--gift-sparks', '--spark-rise', '--gift-entry'];
+    if (progress === null) {
+      properties.forEach((property) => gift.style.removeProperty(property));
+      return;
+    }
+    const ink = [0.03, 0.29, 0.55].map((start) => `${clamp((progress - start) / 0.23) * 100}%`);
+    const sparkle = Math.min(clamp((progress - 0.75) / 0.08), clamp((1 - progress) / 0.1));
+    const values = [...ink, String(sparkle), `${-14 * clamp((progress - 0.75) / 0.25)}px`, `${(1 - clamp(progress / 0.24)) * 24}px`];
+    properties.forEach((property, index) => gift.style.setProperty(property, values[index]));
   };
 
   const paint = (progress: number) => {
@@ -50,11 +66,12 @@ export function mountSceneTimeline(runway: HTMLElement) {
       scene.toggleAttribute('data-copy-hidden', copyOpacity === 0);
       scene.style.setProperty('--scene-copy-opacity', String(copyOpacity));
       scene.style.setProperty('--scene-opacity', String(index === incoming ? blend : 1));
-      scene.style.setProperty('--scene-drift', index === incoming ? `${(1 - blend) * 3}%` : '0%');
+      scene.style.setProperty('--copy-offset', index === incoming ? `${(1 - copyOpacity) * 12}px` : `${(copyOpacity - 1) * 8}px`);
     });
 
     progressBar?.style.setProperty('transform', `scaleX(${progress})`);
     paintCrochet(clamp(progress / (chapterStops[1] - fadeLength)));
+    paintGift(clamp((progress - chapterStops[1]) / (chapterStops[2] - fadeLength - chapterStops[1])));
   };
 
   const tick = (time: number) => {
@@ -85,10 +102,11 @@ export function mountSceneTimeline(runway: HTMLElement) {
         delete scene.dataset.copyHidden;
         scene.style.removeProperty('--scene-copy-opacity');
         scene.style.removeProperty('--scene-opacity');
-        scene.style.removeProperty('--scene-drift');
+        scene.style.removeProperty('--copy-offset');
       });
       progressBar?.style.removeProperty('transform');
       paintCrochet(null);
+      paintGift(null);
       scenes[activeChapter].scrollIntoView({ behavior: 'instant' });
       return;
     }

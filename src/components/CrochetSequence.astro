@@ -1,6 +1,7 @@
 ---
 import { getImage } from 'astro:assets';
-import frames from '../assets/landing/secuencia-tejido.png';
+import frames from '../assets/landing/secuencia-bufanda.png';
+import PackagePhoto from './PackagePhoto.astro';
 
 const sprite = await getImage({ src: frames, format: 'webp', quality: 83 });
 ---
@@ -14,17 +15,21 @@ const sprite = await getImage({ src: frames, format: 'webp', quality: 83 });
         data-sprite={sprite.src}
         style={`--crochet-sprite: url("${sprite.src}")`}
         role="img"
-        aria-label="Secuencia ilustrada de una hebra de algodón crema que se convierte en un conejo de crochet con lazo borgoña"
+        aria-label="Una hebra de algodón crema se convierte en un conejo de crochet con bufanda borgoña"
       >
         <canvas width="768" height="682" aria-hidden="true"></canvas>
       </div>
 
+      <div class="crochet-package" aria-hidden="true"><PackagePhoto /></div>
+
       <div class="landing-shell crochet-layout">
         <div class="crochet-copy">
-          <p class="landing-eyebrow">Amigurumis tejidos a mano</p>
-          <h1 id="crochet-title">Pensé en ti.</h1>
-          <p class="crochet-description">Su color favorito, una fecha o ese detalle que solo ustedes entienden.</p>
-          <a class="landing-text-link" href="#estante">Ver el estante <span aria-hidden="true">↗</span></a>
+          <h1 id="crochet-title" class="crochet-title">Amigurumis personalizados de Jheiky</h1>
+          <div class="crochet-notes">
+            <p data-crochet-note>Para mi hermana.</p>
+            <p data-crochet-note hidden>Le encantan los conejos. Tiene uno en casa.</p>
+            <p data-crochet-note hidden>Siempre lleva su bufanda borgoña.</p>
+          </div>
         </div>
         <div class="crochet-controls" aria-hidden="true">
           <span data-crochet-label>El amigurumi</span>
@@ -46,7 +51,7 @@ const sprite = await getImage({ src: frames, format: 'webp', quality: 83 });
     isolation: isolate;
     overflow: hidden;
     height: 100%;
-    background: radial-gradient(ellipse at 76% 64%, #c9b29d, #e4d3c0 62%, #ebdccc);
+    background: radial-gradient(ellipse at 50% 48%, #cfbda8, #e4d3c0 57%, #ebdccc);
     transform: scale(var(--crochet-scale, 1));
     transform-origin: center;
     border-radius: var(--crochet-radius, 0px);
@@ -67,27 +72,32 @@ const sprite = await getImage({ src: frames, format: 'webp', quality: 83 });
     position: relative;
     z-index: 1;
     display: grid;
-    grid-template-rows: 1fr auto;
-    align-items: start;
+    grid-template-rows: 1fr auto auto;
+    justify-items: center;
+    gap: 1.5rem;
     height: 100%;
     box-sizing: border-box;
-    padding-block: clamp(1.75rem, 5vh, 4rem);
+    padding-block: clamp(1.75rem, 5vh, 4rem) clamp(2rem, 8vh, 5rem);
   }
 
-  .crochet-copy { display: grid; align-self: center; justify-items: start; gap: 1rem; }
-  .crochet-copy h1 { max-width: 10ch; margin: 0; }
-  .crochet-description { max-width: 33ch; color: var(--landing-ink); }
+  .crochet-copy { grid-row: 2; text-align: center; }
+  .crochet-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .crochet-notes { position: relative; display: grid; place-items: center; min-height: 3.4rem; width: min(78vw, 27rem); }
+  .crochet-notes p { grid-area: 1 / 1; margin: 0; color: var(--landing-ink); font-family: Georgia, serif; font-size: clamp(1rem, 2vw, 1.35rem); font-style: italic; }
 
   .crochet-frame {
     position: absolute;
-    right: 0;
-    bottom: 0;
-    height: 100%;
+    left: calc(50% - var(--rabbit-shift, 0%));
+    top: 46%;
+    height: min(49svh, 28rem);
     aspect-ratio: 9 / 8;
-    transform: translateX(5%);
+    transform: translate(-50%, -50%);
     background: #d5c2ad var(--crochet-sprite) 100% 100% / 400% 300% no-repeat;
-    mask-image: linear-gradient(to right, transparent 3%, #000 31%);
+    mask-image: linear-gradient(90deg, transparent, #000 19%, #000 81%, transparent), linear-gradient(180deg, transparent, #000 8%, #000 87%, transparent);
+    mask-composite: intersect;
   }
+
+  .crochet-package { position: absolute; left: 69%; top: 48%; width: min(34vw, 24rem); transform: translate(calc(-50% + 2rem - var(--box-arrival, 0px)), -50%); opacity: var(--box-opacity, 0); pointer-events: none; mask-image: radial-gradient(ellipse 77% 76% at center, #000 69%, transparent 99%); }
 
   .crochet-frame canvas { display: block; width: 100%; height: 100%; visibility: hidden; }
   [data-active] .crochet-frame { background-position: 0 0; }
@@ -95,6 +105,7 @@ const sprite = await getImage({ src: frames, format: 'webp', quality: 83 });
 
   .crochet-controls {
     display: none;
+    grid-row: 3;
     grid-template-columns: max-content minmax(4rem, 1fr) max-content;
     align-items: center;
     gap: 0.75rem;
@@ -109,16 +120,9 @@ const sprite = await getImage({ src: frames, format: 'webp', quality: 83 });
   .crochet-track span { display: block; height: 100%; background: var(--brand-burgundy); transform: scaleX(0); transform-origin: left; }
 
   @media (max-width: 760px), (max-aspect-ratio: 1/1) {
-    .crochet-layout { padding-block: clamp(5rem, 12vh, 7rem) 1.25rem; }
-    .crochet-copy { align-self: start; gap: 0.65rem; }
-    .crochet-copy h1 { max-width: 12ch; font-size: clamp(2.7rem, 12vw, 5.2rem); }
-    .crochet-description { font-size: 0.9rem; }
-    .crochet-frame {
-      right: 50%;
-      height: 65%;
-      transform: translateX(50%);
-      mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 91%, transparent);
-    }
+    .crochet-layout { padding-block: 4.5rem 2rem; gap: 1rem; }
+    .crochet-frame { height: min(43svh, 82vw); }
+    .crochet-package { left: 70%; width: 43vw; }
     .crochet-controls { font-size: 0.72rem; }
   }
 
@@ -150,6 +154,7 @@ const sprite = await getImage({ src: frames, format: 'webp', quality: 83 });
     const context = canvas?.getContext('2d', { alpha: false });
     const label = section.querySelector<HTMLElement>('[data-crochet-label]');
     const progressBar = section.querySelector<HTMLElement>('[data-crochet-progress]');
+    const notes = section.querySelectorAll<HTMLElement>('[data-crochet-note]');
     if (!frame?.dataset.sprite || !panel || !canvas || !context || !label || !progressBar) continue;
 
     const sprite = new Image();
@@ -173,8 +178,20 @@ const sprite = await getImage({ src: frames, format: 'webp', quality: 83 });
         const eased = contraction * contraction * (3 - 2 * contraction);
         panel.style.setProperty('--crochet-scale', `${1 - eased * 0.25}`);
         panel.style.setProperty('--crochet-radius', `${eased * 14}px`);
+        panel.style.setProperty('--rabbit-shift', `${eased * 17}%`);
+        panel.style.setProperty('--box-opacity', String(eased));
+        panel.style.setProperty('--box-arrival', `${eased * 32}px`);
         previousContraction = contraction;
       }
+
+      const notePosition = progress < 0.24 ? 0 : progress < 0.49 ? 1 : 2;
+      const noteStart = [0, 0.24, 0.49][notePosition];
+      const noteEnd = [0.24, 0.49, 0.93][notePosition];
+      const noteOpacity = Math.max(0, Math.min(1, notePosition === 0 ? 1 : (progress - noteStart) / 0.04, (noteEnd - progress) / 0.045));
+      notes.forEach((note, index) => {
+        note.hidden = index !== notePosition;
+        if (index === notePosition) note.style.opacity = String(noteOpacity);
+      });
 
       const frameProgress = Math.min(progress / knittingEnds, 1);
       if (frameProgress === previousFrameProgress) return;
@@ -198,6 +215,10 @@ const sprite = await getImage({ src: frames, format: 'webp', quality: 83 });
       if (section.dataset.progress === undefined) {
         panel.style.removeProperty('--crochet-scale');
         panel.style.removeProperty('--crochet-radius');
+        panel.style.removeProperty('--rabbit-shift');
+        panel.style.removeProperty('--box-opacity');
+        panel.style.removeProperty('--box-arrival');
+        notes.forEach((note, index) => { note.hidden = index !== 0; note.style.removeProperty('opacity'); });
         previousContraction = -1;
         previousFrameProgress = -1;
         delete section.dataset.active;

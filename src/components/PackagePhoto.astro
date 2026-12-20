@@ -1,0 +1,13 @@
+---
+import { Image } from 'astro:assets';
+import packaging from '../assets/landing/manual-empaque.png';
+---
+
+<div class="package-photo">
+  <Image src={packaging} width={1500} format="webp" alt="Caja crema de Jheiky con faja borgoña e imagotipo crema, del manual de marca" />
+</div>
+
+<style>
+  .package-photo { position: relative; overflow: hidden; aspect-ratio: 1.23; isolation: isolate; border-radius: 0.35rem; background: #d9c7b5; }
+  .package-photo img { position: absolute; top: -13%; left: -136%; width: 238%; max-width: none; height: auto; }
+</style>

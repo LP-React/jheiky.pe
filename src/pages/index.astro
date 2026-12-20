@@ -1,23 +1,26 @@
 ---
-import { Image } from 'astro:assets';
 import '@fontsource-variable/baloo-2';
 import '@fontsource-variable/comfortaa';
 import '../styles/landing.css';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import CrochetSequence from '../components/CrochetSequence.astro';
 import AmigurumiShelf from '../components/AmigurumiShelf.astro';
-import entrega from '../assets/landing/entrega.png';
-import regalo from '../assets/landing/regalo.png';
-import taller from '../assets/landing/taller.png';
+import GiftMoment from '../components/GiftMoment.astro';
 
 const whatsapp = 'https://wa.me/51974830589';
-const initialMessage = 'Hola, Jheiky. Quisiera consultar por un amigurumi para regalar.';
+const initialMessage = 'Hola, Jheiky. Quisiera consultar por un amigurumi personalizado para regalar.';
 
 const pieces = [
-  { name: 'Conejo', detail: 'Orejas largas y un lazo borgoña.', x: 16.5, position: 6 },
-  { name: 'Oso', detail: 'Tejido color caramelo y un lazo arena.', x: 39, position: 36 },
-  { name: 'Zorro', detail: 'Tonos terracota y una bufanda borgoña.', x: 60.5, position: 64 },
-  { name: 'Oveja', detail: 'Textura rizada en crema y patas color arena.', x: 84, position: 94 },
+  { name: 'Conejo', detail: 'Orejas largas y bufanda borgoña.', x: 11, row: 0, position: 0 },
+  { name: 'Oso', detail: 'Tejido color caramelo.', x: 30, row: 0, position: 25 },
+  { name: 'Zorro', detail: 'Terracota y crema, con cola esponjada.', x: 51, row: 0, position: 50 },
+  { name: 'Oveja', detail: 'Textura rizada color crema.', x: 70, row: 0, position: 75 },
+  { name: 'Rana', detail: 'Verde salvia con vientre crema.', x: 90, row: 0, position: 100 },
+  { name: 'Gato', detail: 'Gris con bigotes bordados.', x: 11, row: 1, position: 0 },
+  { name: 'Perro', detail: 'Color crema y orejas cacao.', x: 30, row: 1, position: 25 },
+  { name: 'Ballena', detail: 'Azul suave con un pequeño chorro tejido.', x: 51, row: 1, position: 50 },
+  { name: 'Pulpo', detail: 'Rosa apagado con tentáculos en dos tonos.', x: 70, row: 1, position: 75 },
+  { name: 'Pato', detail: 'Hilo crema con pico dorado.', x: 90, row: 1, position: 100 },
 ];
 ---
 
@@ -29,8 +32,8 @@ const pieces = [
   <header slot="header" class="experience-header">
     <a class="landing-brand" href="#tejido" aria-label="Jheiky, inicio">Jheiky<span aria-hidden="true">.</span></a>
     <nav aria-label="Principal">
+      <a href="#contacto" data-custom-order>Personalizar <span aria-hidden="true">↗</span></a>
       <a href="#estante">Estante</a>
-      <a href="#contacto">Contacto <span aria-hidden="true">↗</span></a>
     </nav>
     <div class="reading-progress" aria-hidden="true"></div>
   </header>
@@ -38,62 +41,27 @@ const pieces = [
   <div class="scene-runway" data-scene-runway>
     <div class="scene-viewport" data-scene-viewport>
       <CrochetSequence />
-    
-      <section id="regalo" class="experience-scene gift-scene" aria-labelledby="gift-title">
-        <div class="scene-image" aria-hidden="true">
-          <Image src={entrega} alt="" widths={[600, 1000, 1600]} sizes="100vw" format="webp" />
-        </div>
-        <div class="scene-image gift-interior">
-          <Image src={regalo} alt="Un conejo tejido en su caja de regalo con una tarjeta de cuidados" widths={[600, 1000, 1600]} sizes="100vw" format="webp" />
-        </div>
-        <div class="landing-shell scene-layout">
-          <div class="scene-copy">
-            <h2 id="gift-title">Para alguien.</h2>
-            <details class="gift-reveal">
-              <summary class="landing-button"><span>Abrir la caja</span><span>Ver la entrega</span> <span aria-hidden="true">↗</span></summary>
-              <p>«Para que tengas un abrazo mío cerca».</p>
-            </details>
-          </div>
-          <a class="scene-next" href="#taller" aria-label="Continuar al taller">↓</a>
-        </div>
-      </section>
-    
-      <section id="taller" class="experience-scene atelier-scene" aria-labelledby="atelier-title">
-        <div class="scene-image">
-          <Image src={taller} alt="Manos tejiendo una pieza de crochet junto a ovillos crema y borgoña" widths={[600, 1000, 1600]} sizes="100vw" format="webp" />
-        </div>
-        <div class="landing-shell scene-layout">
-          <div class="scene-copy">
-            <h2 id="atelier-title">En el taller.</h2>
-            <p>Así empezó Jheiky, con Jheryka, un gancho y las ganas de hacer regalos a mano.</p>
-            <a class="landing-text-link" href="/materiales/">Ver materiales <span aria-hidden="true">↗</span></a>
-          </div>
-          <a class="scene-next" href="#estante" aria-label="Continuar al estante">↓</a>
-        </div>
-      </section>
-    
-      <AmigurumiShelf {pieces} />
-    
+      <GiftMoment />
+
       <section id="contacto" class="experience-scene contact-scene" aria-labelledby="contact-title">
         <div class="landing-shell contact-layout">
-          <div>
-            <h2 id="contact-title">¿En quién estás pensando?</h2>
-            <p>Puede empezar con una pieza del estante o con una idea tuya.</p>
-          </div>
+          <h2 id="contact-title">¿Qué personaje le gustaría recibir?</h2>
           <form class="contact-form" action={whatsapp} method="get" target="_blank" data-contact-form>
-            <label for="regalo-pieza">Pieza</label>
+            <label for="regalo-pieza" class="landing-sr-only">Tipo de amigurumi</label>
             <select id="regalo-pieza" data-contact-piece>
-              <option value="">Aún no elijo</option>
+              <option value="">Un personaje a pedido</option>
               {pieces.map(({ name }) => <option value={name}>{name}</option>)}
             </select>
-            <label for="regalo-detalle">¿Qué detalle haría que se sintiera suyo? <span>(opcional)</span></label>
-            <textarea id="regalo-detalle" rows="3" maxlength="240" data-contact-detail></textarea>
+            <label for="regalo-detalle" class="landing-sr-only">Personaje o detalle para personalizar (opcional)</label>
+            <textarea id="regalo-detalle" rows="2" maxlength="240" placeholder="Un personaje, su serie o un detalle…" data-contact-detail></textarea>
             <input type="hidden" name="text" value={initialMessage} data-contact-message />
-            <button class="landing-button" type="submit">Conversar por WhatsApp <span aria-hidden="true">↗</span></button>
+            <button class="landing-button" type="submit">Consultar por WhatsApp <span aria-hidden="true">↗</span></button>
           </form>
+          <a href="#estante" class="landing-text-link">Necesito ideas. Ver los clásicos <span aria-hidden="true">↓</span></a>
         </div>
-        <a href="#tejido" class="scene-next" aria-label="Volver al inicio">↑</a>
       </section>
+
+      <AmigurumiShelf {pieces} />
     </div>
     <div class="scene-anchors" data-scene-anchors></div>
   </div>
@@ -111,7 +79,7 @@ const pieces = [
     const updateMessage = () => {
       const introduction = piece.value
         ? `Hola, Jheiky. Vi el diseño «${piece.value}» y quisiera consultar por un regalo.`
-        : 'Hola, Jheiky. Quisiera consultar por un amigurumi para regalar.';
+        : 'Hola, Jheiky. Quisiera consultar por un amigurumi personalizado para regalar.';
       const personalization = detail.value.trim();
       message.value = personalization ? `${introduction}\n\nEl detalle que tengo en mente: ${personalization}` : introduction;
     };
@@ -122,6 +90,12 @@ const pieces = [
     });
     form.addEventListener('submit', updateMessage);
     form.addEventListener('input', updateMessage);
+    for (const link of document.querySelectorAll('[data-custom-order]')) {
+      link.addEventListener('click', () => {
+        piece.value = '';
+        updateMessage();
+      });
+    }
   }
 
   const runway = document.querySelector<HTMLElement>('[data-scene-runway]');

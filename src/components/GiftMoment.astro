@@ -1,0 +1,61 @@
+---
+import { Image } from 'astro:assets';
+import gift from '../assets/landing/regalo.png';
+import PackagePhoto from './PackagePhoto.astro';
+---
+
+<section id="regalo" class="experience-scene gift-moment" aria-labelledby="gift-title" data-gift-moment>
+  <h2 id="gift-title" class="landing-sr-only">La caja y la dedicatoria</h2>
+  <div class="landing-shell gift-moment-layout">
+    <div class="gift-package">
+      <div class="gift-closed"><PackagePhoto /></div>
+      <div class="gift-opened">
+        <Image src={gift} alt="Empaque abierto del manual de Jheiky, con papel seda, relleno y tarjeta de cuidados" widths={[480, 920]} sizes="(max-width: 680px) 80vw, 34vw" format="webp" />
+      </div>
+    </div>
+
+    <div class="gift-writing">
+      <blockquote class="gift-letter">
+        <p>Un conejito como el tuyo.</p>
+        <p>Con tu bufanda favorita.</p>
+        <p>Te quiero, hermana.</p>
+        <span class="gift-spark gift-heart" aria-hidden="true">♡</span>
+        <span class="gift-spark gift-star" aria-hidden="true">✧</span>
+      </blockquote>
+      <details class="gift-reveal">
+        <summary class="landing-text-link"><span>Ver el empaque abierto</span><span>Cerrar la caja</span></summary>
+      </details>
+    </div>
+  </div>
+  <a class="scene-next" href="#contacto" aria-label="Continuar al encargo personalizado">↓</a>
+</section>
+
+<style>
+  .gift-moment { display: grid; align-items: center; background: radial-gradient(ellipse at 45% 42%, #d6c3ae, #f1e5d6 72%); }
+  .gift-moment-layout { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 20rem); justify-content: center; align-items: center; gap: clamp(1rem, 5vw, 4.5rem); padding-block: 5rem 4rem; }
+  .gift-package { position: relative; aspect-ratio: 1.23; mask-image: radial-gradient(ellipse 78% 77% at center, #000 70%, transparent 100%); transform: translateX(var(--gift-entry, 0)); }
+  .gift-opened { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 450ms ease, visibility 450ms; }
+  .gift-opened img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .gift-moment:has(details[open]) .gift-opened { opacity: 1; visibility: visible; }
+  .gift-letter { position: relative; box-sizing: border-box; width: min(100%, 18rem); margin: 0; padding: clamp(1rem, 3vw, 1.9rem); border: 1px solid #92715845; background: #fef7eb; box-shadow: 0 0.8rem 1.5rem #73523520; transform: rotate(-3deg); color: #783d36; font-family: Georgia, serif; font-size: clamp(0.95rem, 1.6vw, 1.2rem); font-style: italic; line-height: 1.75; }
+  .gift-letter > p { clip-path: inset(0 calc(100% - var(--ink, 100%)) 0 0); }
+  .gift-letter > p:nth-child(1) { --ink: var(--ink-first, 100%); }
+  .gift-letter > p:nth-child(2) { --ink: var(--ink-second, 100%); }
+  .gift-letter > p:nth-child(3) { --ink: var(--ink-third, 100%); }
+  .gift-spark { position: absolute; color: var(--brand-burgundy); line-height: 1; opacity: var(--gift-sparks, 0); transform: translateY(var(--spark-rise, 0)); }
+  .gift-heart { top: 0.7rem; right: 0.85rem; }
+  .gift-star { right: -0.65rem; bottom: 0.45rem; color: #946045; }
+  .gift-reveal { margin-top: 1.2rem; }
+  .gift-reveal summary { width: fit-content; list-style: none; text-decoration: underline; cursor: pointer; }
+  .gift-reveal summary::-webkit-details-marker { display: none; }
+  .gift-reveal summary span:nth-child(2), .gift-reveal[open] summary span:first-child { display: none; }
+  .gift-reveal[open] summary span:nth-child(2) { display: inline; }
+
+  @media (max-width: 680px) {
+    .gift-moment-layout { grid-template-columns: minmax(0, min(70vw, 31svh)); gap: 1.25rem; }
+    .gift-writing { display: grid; justify-items: center; }
+    .gift-letter { width: min(78vw, 16rem); }
+  }
+
+  @media (prefers-reduced-motion: reduce) { .gift-opened { transition: none; } }
+</style>
