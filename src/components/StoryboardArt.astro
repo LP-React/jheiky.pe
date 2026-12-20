@@ -30,7 +30,11 @@ const optimizedFrames = await Promise.all(storyboardFrames.map(async (frame) => 
   }
   .story-art canvas { display: block; width: 100%; height: auto; }
   @media (max-width: 680px) {
-    :global([data-cinematic][data-art-ready]) .story-art { top: calc(42% - var(--art-compose, 0) * 8%); left: 50%; width: min(100%, 79svh); }
+    :global([data-cinematic][data-art-ready]) .story-art {
+      top: calc(41% - var(--art-pack, 0) * 9%);
+      left: 50%;
+      width: min(calc(142% - var(--art-pack, 0) * 25%), 84svh);
+    }
   }
 </style>
 

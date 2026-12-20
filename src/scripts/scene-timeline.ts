@@ -90,6 +90,7 @@ export function mountSceneTimeline(runway: HTMLElement) {
     runway.dataset.artPosition = String(knitting * finishedRabbitIndex + packing * packingFrames);
     runway.style.setProperty('--art-opacity', String(outgoing > 1 ? 0 : outgoing === 1 ? 1 - blend : 1));
     runway.style.setProperty('--art-compose', String(clamp((packing - 0.2) / 0.35)));
+    runway.style.setProperty('--art-pack', String(clamp(packing / 0.25)));
     runway.dispatchEvent(new Event('jheiky:story-art'));
     paintCrochet(knitting);
     paintGift(packing);

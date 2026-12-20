@@ -127,17 +127,19 @@ const rabbit = await getImage({ src: finishedRabbit, width: 850, format: 'webp',
   .crochet-track span { display: block; height: 100%; background: var(--brand-burgundy); transform: scaleX(0); transform-origin: left; }
 
   @media (max-width: 760px), (max-aspect-ratio: 1/1) {
-    .crochet-layout { padding-block: 4.5rem 2rem; gap: 1rem; }
+    .crochet-layout { padding-block: 4.5rem max(2.5rem, calc(8svh + var(--scene-bottom))); gap: clamp(0.65rem, 2svh, 1.25rem); }
     .crochet-frame { height: min(43svh, 82vw); }
-    .crochet-controls { font-size: 0.72rem; }
+    .crochet-controls { font-size: 0.75rem; }
   }
 
   @media (max-width: 760px) {
     .crochet-sequence[id]:not([data-active]) { scroll-margin-top: 4rem; }
   }
 
-  @media (max-height: 480px) {
-    .crochet-stage { height: 31rem; }
+  @media (max-height: 480px) and (orientation: landscape) {
+    .crochet-stage { min-height: 100svh; }
+    .crochet-layout { padding-block: 3.25rem max(1rem, var(--scene-bottom)); }
+    .crochet-frame { height: min(56svh, 16rem); }
   }
 </style>
 

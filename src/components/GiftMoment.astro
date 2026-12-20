@@ -52,10 +52,22 @@ const dedication = [
     .gift-moment-layout { grid-template-columns: minmax(0, min(72vw, 44svh)); gap: 0.65rem; }
     .gift-writing { display: grid; justify-items: center; }
     .gift-letter { width: min(78vw, 16rem); }
+    :global([data-cinematic][data-art-ready]) .gift-moment-layout {
+      position: absolute;
+      inset: 0;
+      display: block;
+      padding: 0;
+    }
+    :global([data-cinematic][data-art-ready]) .gift-package { display: none; }
+    :global([data-cinematic][data-art-ready]) .gift-writing { position: absolute; inset: 55% 0 auto; }
   }
 
   @media (max-height: 680px) and (max-width: 680px) {
     .gift-moment-layout { grid-template-columns: minmax(0, min(85vw, 36svh)); gap: 0.35rem; padding-block: 4rem 2rem; }
     .gift-letter { padding: 0.5rem 0.8rem; font-size: 0.9rem; }
+  }
+
+  @media (orientation: landscape) and (max-height: 480px) {
+    .gift-moment-layout { grid-template-columns: minmax(0, 45svh) minmax(0, 16rem); padding-block: 4rem 2rem; }
   }
 </style>
