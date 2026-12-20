@@ -1,13 +1,20 @@
 ---
 import { Image, getImage } from 'astro:assets';
-import shelf from '../assets/landing/estante-transparente.png';
+import type { ImageMetadata } from 'astro';
+import rabbit from '../assets/landing/storyboard/06-bufanda.png';
 
 interface Props {
-  pieces: { name: string; detail: string; x: number; row: number; position: number }[];
+  pieces: { name: string; detail: string; file: string }[];
 }
 
 const { pieces } = Astro.props;
-const closeup = await getImage({ src: shelf, format: 'webp', width: 1536, quality: 85 });
+const sources = import.meta.glob<{ default: ImageMetadata }>('../assets/landing/clasicos/*.png', { eager: true });
+const photos = await Promise.all(pieces.map(async (piece) => {
+  const source = piece.file === 'conejo' ? rabbit : sources[`../assets/landing/clasicos/${piece.file}.png`].default;
+  const closeup = await getImage({ src: source, format: 'webp', width: Math.min(1100, source.width), quality: 93 });
+  return { ...piece, source, closeup };
+}));
+const rows = [photos.slice(0, 5), photos.slice(5)];
 ---
 
 <section id="estante" class="experience-scene shelf-scene" aria-labelledby="shelf-title" data-shelf>
@@ -17,11 +24,15 @@ const closeup = await getImage({ src: shelf, format: 'webp', width: 1536, qualit
   </div>
   <div class="shelf-scroll" aria-label="Estante de amigurumis">
     <div class="shelf-rail">
-      <Image src={shelf} alt="Diez amigurumis clásicos en dos repisas de madera" widths={[820, 1200, 1536]} sizes="(max-width: 680px) 610px, 100vw" format="webp" />
-      {pieces.map(({ name, detail, x, row, position }) => (
-        <button class="shelf-piece" type="button" style={`--piece-x: ${x}%`} data-row={row} data-piece={name} data-description={detail} data-position={position} aria-haspopup="dialog" hidden>
-          <span>{name} <span aria-hidden="true">↗</span></span>
-        </button>
+      {rows.map((row) => (
+        <div class="shelf-row">
+          {row.map(({ name, detail, source, closeup }) => (
+            <a class="shelf-piece" href="/amigurumis/" data-piece={name} data-description={detail} data-closeup-src={closeup.src}>
+              <Image src={source} alt="" widths={[220, 400]} sizes="(max-width: 680px) 124px, 190px" quality={90} format="webp" />
+              <span>{name} <span aria-hidden="true">↗</span></span>
+            </a>
+          ))}
+        </div>
       ))}
     </div>
   </div>
@@ -32,7 +43,7 @@ const closeup = await getImage({ src: shelf, format: 'webp', width: 1536, qualit
 
   <dialog class="shelf-detail" aria-labelledby="piece-name">
     <div class="piece-layout">
-      <div class="piece-closeup" data-closeup style={`--shelf-photo: url("${closeup.src}")`} role="img"></div>
+      <div class="piece-closeup" data-closeup role="img"></div>
       <div class="piece-description">
         <h2 id="piece-name" data-piece-name></h2>
         <p data-piece-description></p>
@@ -54,7 +65,7 @@ const closeup = await getImage({ src: shelf, format: 'webp', width: 1536, qualit
     if (!dialog || !closeup || !name || !description || !selection || !dismiss) continue;
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let selected: HTMLButtonElement | undefined;
+    let selected: HTMLAnchorElement | undefined;
     let effect: Animation | undefined;
     let closing = false;
 
@@ -63,17 +74,18 @@ const closeup = await getImage({ src: shelf, format: 'webp', width: 1536, qualit
       borderRadius: '12px',
     });
 
-    for (const button of shelf.querySelectorAll<HTMLButtonElement>('[data-piece]')) {
-      button.hidden = false;
-      button.addEventListener('click', () => {
+    for (const button of shelf.querySelectorAll<HTMLAnchorElement>('[data-piece]')) {
+      button.setAttribute('aria-haspopup', 'dialog');
+      button.addEventListener('click', (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
         const source = button.getBoundingClientRect();
         selected = button;
         closing = false;
         name.textContent = button.dataset.piece ?? '';
         description.textContent = button.dataset.description ?? '';
         closeup.setAttribute('aria-label', name.textContent);
-        closeup.style.setProperty('--piece-position', `${button.dataset.position}%`);
-        closeup.style.setProperty('--piece-row', button.dataset.row === '0' ? '16%' : '84%');
+        closeup.style.backgroundImage = `url("${button.dataset.closeupSrc}")`;
         dialog.showModal();
         if (reducedMotion.matches) return;
         effect = closeup.animate([keyframeFor(source, closeup.getBoundingClientRect()), { transform: 'none' }], {

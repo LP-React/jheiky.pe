@@ -84,11 +84,11 @@ html:has(.experience-header) { scrollbar-gutter: stable; }
 .shelf-hint { color: var(--landing-ink); font-size: 0.9rem; }
 .shelf-hint span:first-child { display: none; }
 .shelf-scroll { overflow-x: auto; overflow-y: hidden; scrollbar-color: #95251f55 transparent; overscroll-behavior-inline: contain; }
-.shelf-rail { position: relative; width: clamp(38rem, 100svh, 74rem); max-width: none; margin-inline: auto; aspect-ratio: 3 / 2; }
-.shelf-rail > img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.shelf-piece { position: absolute; top: 3%; height: 48%; left: var(--piece-x); width: 19%; transform: translateX(-50%); display: flex; align-items: end; justify-content: center; padding: 0; color: var(--brand-burgundy); background: transparent; border: 1px solid transparent; border-radius: 48% 48% 0.6rem 0.6rem; cursor: pointer; }
-.shelf-piece[data-row='1'] { top: 56%; height: 39%; }
-.shelf-piece[hidden] { display: none; }
+.shelf-rail { width: clamp(38rem, 100svh, 74rem); margin-inline: auto; display: grid; gap: clamp(0.4rem, 2svh, 1.25rem); }
+.shelf-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: relative; isolation: isolate; padding-inline: 0.6rem; }
+.shelf-row::before { content: ''; position: absolute; inset: auto 0 0; height: 1.45rem; z-index: -1; background: repeating-linear-gradient(2deg, #fff0 0 2px, #70462b1c 2px 3px, #fff0 3px 7px), linear-gradient(#d4a576 0 39%, #b47b4d 40%, #a76740 87%, #955b3c); mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
+.shelf-piece { display: grid; height: clamp(9rem, 29svh, 16.5rem); grid-template-rows: minmax(0, 1fr) auto; justify-items: center; padding: 0 0.15rem; color: var(--brand-burgundy); border-radius: 0.6rem; text-decoration: none; }
+.shelf-piece img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; pointer-events: none; }
 .shelf-piece > span { padding: 0.32rem 0.75rem; border-radius: 99px; background: var(--brand-cream); font-size: 0.8rem; font-weight: 680; transition: translate 200ms ease, background 200ms ease; }
 .shelf-piece:hover > span, .shelf-piece:focus-visible > span { translate: 0 -0.3rem; background: var(--brand-burgundy); color: var(--brand-cream); }
 .shelf-footer { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 0.65rem 1.4rem; padding-block: 0.8rem; }
@@ -97,7 +97,7 @@ html:has(.shelf-detail[open]) { overflow: hidden; }
 .shelf-detail { background: var(--brand-cream); color: var(--text-color); width: min(63rem, calc(100% - 2rem)); max-height: calc(100svh - 2rem); padding: 0; border: 0; border-radius: 1rem; overflow: visible; }
 .shelf-detail::backdrop { background: #2a1b16b5; backdrop-filter: blur(4px); }
 .piece-layout { position: relative; display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; }
-.piece-closeup { position: relative; z-index: 1; aspect-ratio: 1.1; border-radius: 1rem 0 0 1rem; background: #dec6a9 var(--shelf-photo) var(--piece-position, 0%) var(--piece-row, 16%) / 490% auto no-repeat; transform-origin: top left; }
+.piece-closeup { position: relative; z-index: 1; aspect-ratio: 1.1; border-radius: 1rem 0 0 1rem; background: #dec6a9 center / contain no-repeat; transform-origin: top left; }
 .piece-description { display: grid; gap: 1rem; padding: clamp(1rem, 4vw, 3rem); }
 .piece-description h2 { font-size: clamp(2.2rem, 5vw, 4.5rem); }
 .piece-dismiss { z-index: 2; position: absolute; top: 0.75rem; right: 0.75rem; width: 2.6rem; height: 2.6rem; display: grid; place-items: center; padding: 0; border: 1px solid var(--landing-border); border-radius: 50%; color: var(--brand-burgundy); background: var(--brand-cream); font: 1.5rem/1 system-ui; cursor: pointer; }
