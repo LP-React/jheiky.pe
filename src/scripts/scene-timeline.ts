@@ -1,9 +1,10 @@
 import { scroll } from 'motion';
 
 // Each stop is where its chapter has fully arrived. The preceding interval is the fade.
-const chapterStops = [0, 0.36, 0.61, 0.85];
+const chapterStops = [0, 0.33, 0.70, 0.87];
 const fadeLength = 0.078;
 const clamp = (progress: number) => Math.min(1, Math.max(0, progress));
+const packingStages = ['La caja y el papel seda', 'El conejo entra en la caja', 'La tarjeta de cuidados', 'Se dobla el papel', 'El sello de Jheiky', 'Listo para regalar'];
 
 export function mountSceneTimeline(runway: HTMLElement) {
   const viewport = runway.querySelector<HTMLElement>('[data-scene-viewport]');
@@ -13,6 +14,7 @@ export function mountSceneTimeline(runway: HTMLElement) {
 
   const ids = scenes.map((scene) => scene.id);
   const progressBar = document.querySelector<HTMLElement>('.reading-progress');
+  const packingLabel = scenes[1].querySelector<HTMLElement>('[data-packing-stage]');
   const motionAllowed = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 481px)');
   let stopScroll: VoidFunction | undefined;
   let activeChapter = 0;
@@ -22,6 +24,7 @@ export function mountSceneTimeline(runway: HTMLElement) {
   let frame = 0;
   let crochetProgress: number | null = null;
   let giftProgress: number | null = null;
+  let packingStage = -1;
 
   const paintCrochet = (progress: number | null) => {
     if (progress === crochetProgress) return;
@@ -36,14 +39,33 @@ export function mountSceneTimeline(runway: HTMLElement) {
     if (giftProgress === progress) return;
     giftProgress = progress;
     const gift = scenes[1];
-    const properties = ['--ink-first', '--ink-second', '--ink-third', '--gift-sparks', '--spark-rise', '--gift-entry'];
+    const properties = [
+      '--ink-first', '--ink-second', '--ink-third', '--gift-sparks', '--spark-rise',
+      '--pack-x', '--pack-y', '--pack-next-x', '--pack-next-y', '--pack-opacity',
+    ];
     if (progress === null) {
       properties.forEach((property) => gift.style.removeProperty(property));
+      if (packingLabel) packingLabel.textContent = packingStages[packingStages.length - 1];
+      packingStage = -1;
       return;
     }
-    const ink = [0.03, 0.29, 0.55].map((start) => `${clamp((progress - start) / 0.23) * 100}%`);
-    const sparkle = Math.min(clamp((progress - 0.75) / 0.08), clamp((1 - progress) / 0.1));
-    const values = [...ink, String(sparkle), `${-14 * clamp((progress - 0.75) / 0.25)}px`, `${(1 - clamp(progress / 0.24)) * 24}px`];
+    const position = clamp(progress / 0.9) * (packingStages.length - 1);
+    const first = Math.floor(position);
+    const next = Math.min(first + 1, packingStages.length - 1);
+    const change = clamp((position - first - 0.24) / 0.64);
+    const alpha = change * change * (3 - 2 * change);
+    const stage = alpha >= 0.5 ? next : first;
+    if (stage !== packingStage && packingLabel) {
+      packingLabel.textContent = packingStages[stage];
+      packingStage = stage;
+    }
+    const ink = [0.21, 0.39, 0.57].map((start) => `${clamp((progress - start) / 0.18) * 100}%`);
+    const sparkle = Math.min(clamp((progress - 0.70) / 0.10), clamp((1 - progress) / 0.10));
+    const values = [
+      ...ink, String(sparkle), `${-14 * clamp((progress - 0.70) / 0.30)}px`,
+      `${first % 3 * 50}%`, `${Math.floor(first / 3) * 100}%`,
+      `${next % 3 * 50}%`, `${Math.floor(next / 3) * 100}%`, String(alpha),
+    ];
     properties.forEach((property, index) => gift.style.setProperty(property, values[index]));
   };
 

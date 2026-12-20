@@ -10,6 +10,7 @@
 html:has(.experience-header) { scrollbar-gutter: stable; }
 .landing-main { padding: 0; }
 .landing-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.brand-flower { display: block; width: 2.5rem; aspect-ratio: 1; background: var(--brand-motifs) 47% 54% / 1695% 1198% no-repeat; mix-blend-mode: multiply; pointer-events: none; }
 .landing-shell { width: min(86rem, calc(100% - 2 * var(--scene-edge))); margin-inline: auto; }
 .landing-main h1, .landing-main h2 { color: var(--brand-burgundy); font-family: var(--landing-display); font-weight: 580; letter-spacing: -0.045em; line-height: 0.94; }
 .landing-main h1 { font-size: clamp(4rem, 7vw, 6.5rem); }
@@ -104,6 +105,8 @@ html:has(.shelf-detail[open]) { overflow: hidden; }
 .piece-dismiss:hover { border-color: var(--brand-burgundy); }
 
 .contact-scene { display: grid; align-items: center; background: var(--brand-burgundy); color: var(--brand-cream); }
+.contact-scene::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--brand-geometric) center / clamp(34rem, 65vw, 68rem) auto repeat; opacity: 0.36; filter: invert(1) grayscale(1); mix-blend-mode: screen; mask-image: radial-gradient(ellipse at center, transparent 26%, #000 83%); }
+.contact-flower { position: absolute; bottom: 9%; right: var(--scene-edge); opacity: 0.7; mix-blend-mode: screen; filter: invert(1) sepia(1) saturate(2); }
 .contact-layout { display: grid; gap: 1.2rem; justify-items: center; padding-block: 6rem 3rem; text-align: center; }
 .contact-layout h2 { max-width: 19ch; color: inherit; font-size: clamp(2rem, 5vw, 3.7rem); }
 .contact-layout > .landing-text-link { color: var(--brand-cream); }

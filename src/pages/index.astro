@@ -1,4 +1,5 @@
 ---
+import { getImage } from 'astro:assets';
 import '@fontsource-variable/baloo-2';
 import '@fontsource-variable/comfortaa';
 import '../styles/landing.css';
@@ -6,6 +7,15 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import CrochetSequence from '../components/CrochetSequence.astro';
 import AmigurumiShelf from '../components/AmigurumiShelf.astro';
 import GiftMoment from '../components/GiftMoment.astro';
+import mixedPattern from '../assets/landing/patron-mixto.png';
+import geometricPattern from '../assets/landing/patron-geometrico.png';
+import motifs from '../assets/landing/motivos-manual.png';
+
+const [mixed, geometric, ornaments] = await Promise.all([
+  getImage({ src: mixedPattern, width: 1200, format: 'webp' }),
+  getImage({ src: geometricPattern, width: 880, format: 'webp' }),
+  getImage({ src: motifs, width: 1200, format: 'webp' }),
+]);
 
 const whatsapp = 'https://wa.me/51974830589';
 const initialMessage = 'Hola, Jheiky. Quisiera consultar por un amigurumi personalizado para regalar.';
@@ -38,12 +48,13 @@ const pieces = [
     <div class="reading-progress" aria-hidden="true"></div>
   </header>
 
-  <div class="scene-runway" data-scene-runway>
+  <div class="scene-runway" data-scene-runway style={`--brand-mixed: url("${mixed.src}"); --brand-geometric: url("${geometric.src}"); --brand-motifs: url("${ornaments.src}")`}>
     <div class="scene-viewport" data-scene-viewport>
       <CrochetSequence />
       <GiftMoment />
 
       <section id="contacto" class="experience-scene contact-scene" aria-labelledby="contact-title">
+        <span class="brand-flower contact-flower" aria-hidden="true"></span>
         <div class="landing-shell contact-layout">
           <h2 id="contact-title">¿Qué personaje le gustaría recibir?</h2>
           <form class="contact-form" action={whatsapp} method="get" target="_blank" data-contact-form>

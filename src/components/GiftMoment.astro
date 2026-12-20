@@ -1,21 +1,31 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import gift from '../assets/landing/regalo.png';
+import packingFrames from '../assets/landing/secuencia-empaque.png';
 import PackagePhoto from './PackagePhoto.astro';
+
+const frames = await getImage({ src: packingFrames, format: 'webp', quality: 84 });
 ---
 
 <section id="regalo" class="experience-scene gift-moment" aria-labelledby="gift-title" data-gift-moment>
   <h2 id="gift-title" class="landing-sr-only">La caja y la dedicatoria</h2>
   <div class="landing-shell gift-moment-layout">
-    <div class="gift-package">
-      <div class="gift-closed"><PackagePhoto /></div>
-      <div class="gift-opened">
-        <Image src={gift} alt="Empaque abierto del manual de Jheiky, con papel seda, relleno y tarjeta de cuidados" widths={[480, 920]} sizes="(max-width: 680px) 80vw, 34vw" format="webp" />
+    <figure class="gift-figure">
+      <div class="gift-package" style={`--packing-sprite: url('${frames.src}')`}>
+        <div class="gift-manual-closed"><PackagePhoto /></div>
+        <div class="gift-frames" role="img" aria-label="El conejo entra en su caja. Se añaden las tarjetas, se dobla el papel seda, se coloca el sello y se cierra con la faja borgoña.">
+          <div class="gift-next-frame" aria-hidden="true"></div>
+        </div>
+        <div class="gift-opened">
+          <Image src={gift} alt="Empaque abierto del manual de Jheiky, con papel seda, relleno y tarjeta de cuidados" widths={[480, 920]} sizes="(max-width: 680px) 80vw, 34vw" format="webp" />
+        </div>
       </div>
-    </div>
+      <figcaption class="gift-stage" data-packing-stage aria-hidden="true">Listo para regalar</figcaption>
+    </figure>
 
     <div class="gift-writing">
       <blockquote class="gift-letter">
+        <span class="brand-flower gift-flower" aria-hidden="true"></span>
         <p>Un conejito como el tuyo.</p>
         <p>Con tu bufanda favorita.</p>
         <p>Te quiero, hermana.</p>
@@ -31,17 +41,25 @@ import PackagePhoto from './PackagePhoto.astro';
 </section>
 
 <style>
-  .gift-moment { display: grid; align-items: center; background: radial-gradient(ellipse at 45% 42%, #d6c3ae, #f1e5d6 72%); }
-  .gift-moment-layout { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 20rem); justify-content: center; align-items: center; gap: clamp(1rem, 5vw, 4.5rem); padding-block: 5rem 4rem; }
-  .gift-package { position: relative; aspect-ratio: 1.23; mask-image: radial-gradient(ellipse 78% 77% at center, #000 70%, transparent 100%); transform: translateX(var(--gift-entry, 0)); }
-  .gift-opened { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 450ms ease, visibility 450ms; }
+  .gift-moment { display: grid; align-items: center; background: radial-gradient(ellipse at 45% 42%, #ead5bf, #f1e5d6 72%); }
+  .gift-moment::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--brand-geometric) center / clamp(33rem, 65vw, 68rem) auto repeat; opacity: 0.32; mix-blend-mode: multiply; mask-image: radial-gradient(ellipse at center, transparent 36%, #000 90%); }
+  .gift-moment-layout { display: grid; grid-template-columns: minmax(0, min(61svh, 43rem)) minmax(0, 17rem); justify-content: center; align-items: center; gap: clamp(0.75rem, 4vw, 3.5rem); padding-block: 4.6rem 3rem; }
+  .gift-figure { margin: 0; }
+  .gift-package { position: relative; aspect-ratio: 1; background: #e4ceb8; mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent), linear-gradient(180deg, transparent, #000 9%, #000 91%, transparent); mask-composite: intersect; }
+  .gift-frames, .gift-next-frame { position: absolute; inset: 0; background: var(--packing-sprite) var(--pack-x, 100%) var(--pack-y, 100%) / 300% 200% no-repeat; }
+  .gift-next-frame { background-position: var(--pack-next-x, 100%) var(--pack-next-y, 100%); opacity: var(--pack-opacity, 0); }
+  .gift-manual-closed { position: absolute; z-index: 1; inset: 0; display: grid; align-items: center; background: #e1cbb7; }
+  :global([data-cinematic]) .gift-manual-closed { display: none; }
+  .gift-stage { min-height: 1.4rem; text-align: center; color: var(--landing-ink); font-size: 0.85rem; font-style: italic; }
+  .gift-opened { position: absolute; z-index: 2; inset: 0; opacity: 0; visibility: hidden; transition: opacity 450ms ease, visibility 450ms; }
   .gift-opened img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .gift-moment:has(details[open]) .gift-opened { opacity: 1; visibility: visible; }
   .gift-letter { position: relative; box-sizing: border-box; width: min(100%, 18rem); margin: 0; padding: clamp(1rem, 3vw, 1.9rem); border: 1px solid #92715845; background: #fef7eb; box-shadow: 0 0.8rem 1.5rem #73523520; transform: rotate(-3deg); color: #783d36; font-family: Georgia, serif; font-size: clamp(0.95rem, 1.6vw, 1.2rem); font-style: italic; line-height: 1.75; }
   .gift-letter > p { clip-path: inset(0 calc(100% - var(--ink, 100%)) 0 0); }
-  .gift-letter > p:nth-child(1) { --ink: var(--ink-first, 100%); }
-  .gift-letter > p:nth-child(2) { --ink: var(--ink-second, 100%); }
-  .gift-letter > p:nth-child(3) { --ink: var(--ink-third, 100%); }
+  .gift-letter > p:nth-of-type(1) { --ink: var(--ink-first, 100%); }
+  .gift-letter > p:nth-of-type(2) { --ink: var(--ink-second, 100%); }
+  .gift-letter > p:nth-of-type(3) { --ink: var(--ink-third, 100%); }
+  .gift-flower { position: absolute; right: 0.5rem; bottom: 0.45rem; width: 1.15rem; opacity: 0.68; }
   .gift-spark { position: absolute; color: var(--brand-burgundy); line-height: 1; opacity: var(--gift-sparks, 0); transform: translateY(var(--spark-rise, 0)); }
   .gift-heart { top: 0.7rem; right: 0.85rem; }
   .gift-star { right: -0.65rem; bottom: 0.45rem; color: #946045; }
@@ -52,9 +70,15 @@ import PackagePhoto from './PackagePhoto.astro';
   .gift-reveal[open] summary span:nth-child(2) { display: inline; }
 
   @media (max-width: 680px) {
-    .gift-moment-layout { grid-template-columns: minmax(0, min(70vw, 31svh)); gap: 1.25rem; }
+    .gift-moment-layout { grid-template-columns: minmax(0, min(88vw, 48svh)); gap: 0.75rem; text-align: center; }
     .gift-writing { display: grid; justify-items: center; }
     .gift-letter { width: min(78vw, 16rem); }
+  }
+
+  @media (max-height: 680px) and (max-width: 680px) {
+    .gift-moment-layout { grid-template-columns: minmax(0, min(85vw, 41svh)); gap: 0.35rem; padding-block: 4rem 2rem; }
+    .gift-letter { padding: 0.5rem 0.8rem; font-size: 0.9rem; }
+    .gift-reveal { margin-top: 0.45rem; }
   }
 
   @media (prefers-reduced-motion: reduce) { .gift-opened { transition: none; } }
