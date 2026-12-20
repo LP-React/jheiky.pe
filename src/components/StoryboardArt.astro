@@ -1,0 +1,116 @@
+---
+import { getImage } from 'astro:assets';
+import sheet from '../assets/landing/storyboard-transparente.png';
+
+const art = await getImage({ src: sheet, format: 'webp', quality: 88 });
+---
+
+<div class="story-art" data-story-art={art.src} aria-hidden="true">
+  <canvas width="1120" height="820"></canvas>
+</div>
+
+<style>
+  .story-art { display: none; }
+  :global([data-cinematic][data-art-ready]) .story-art {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    top: 47%;
+    left: calc(50% - var(--art-compose, 0) * 9%);
+    width: min(100%, 95svh, 60rem);
+    transform: translate(-50%, -50%);
+    opacity: var(--art-opacity, 1);
+    pointer-events: none;
+  }
+  .story-art canvas { display: block; width: 100%; height: auto; }
+  @media (max-width: 680px) {
+    :global([data-cinematic][data-art-ready]) .story-art { top: calc(42% - var(--art-compose, 0) * 8%); left: 50%; width: min(100%, 79svh); }
+  }
+</style>
+
+<script>
+  // The frame with the missing scarf is skipped. Offsets register the rabbit as the box enters.
+  const frames = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15];
+  const offsets: Record<number, number> = { 8: -65, 9: -185 };
+  const columns = 4;
+  const drawSize = 690;
+
+  for (const layer of document.querySelectorAll<HTMLElement>('[data-story-art]')) {
+    const runway = layer.closest<HTMLElement>('[data-scene-runway]');
+    const canvas = layer.querySelector('canvas');
+    const brush = canvas?.getContext('2d');
+    if (!runway || !canvas || !brush || !layer.dataset.storyArt) continue;
+
+    const image = new Image();
+    const tiles: HTMLCanvasElement[] = [];
+    let failed = false;
+    let previous = -1;
+
+    const prepareTiles = () => {
+      const width = image.naturalWidth / columns;
+      const height = image.naturalHeight / columns;
+      for (const frame of frames) {
+        const tile = document.createElement('canvas');
+        tile.width = Math.floor(width);
+        tile.height = Math.floor(height);
+        const context = tile.getContext('2d');
+        if (!context) return;
+        const left = frame % columns * width;
+        const top = Math.floor(frame / columns) * height;
+        context.drawImage(image, left + 2, top + 2, width - 4, height - 4, 0, 0, tile.width, tile.height);
+        context.globalCompositeOperation = 'destination-in';
+        const fadeEdges = (horizontal: boolean) => {
+          const edge = horizontal ? tile.width : tile.height;
+          const feather = context.createLinearGradient(0, 0, horizontal ? edge : 0, horizontal ? 0 : edge);
+          feather.addColorStop(0, 'transparent');
+          feather.addColorStop(0.08, '#000');
+          feather.addColorStop(0.92, '#000');
+          feather.addColorStop(1, 'transparent');
+          context.fillStyle = feather;
+          context.fillRect(0, 0, tile.width, tile.height);
+        };
+        fadeEdges(true);
+        fadeEdges(false);
+        tiles.push(tile);
+      }
+    };
+
+    const draw = (index: number, opacity: number) => {
+      const tile = tiles[index];
+      const frame = frames[index];
+      brush.globalAlpha = opacity;
+      brush.drawImage(tile, (canvas.width - drawSize) / 2 + (offsets[frame] ?? 0),
+        (canvas.height - drawSize) / 2, drawSize, drawSize);
+    };
+
+    const sync = () => {
+      const position = Number(runway.dataset.artPosition ?? 0);
+      const ready = tiles.length === frames.length;
+      runway.toggleAttribute('data-art-loading', runway.hasAttribute('data-cinematic') && !failed && !ready);
+      if (!ready) return;
+      runway.dataset.artReady = '';
+      if (position === previous) return;
+
+      const index = Math.floor(position);
+      const amount = position - index;
+      const fade = amount * amount * (3 - 2 * amount);
+      brush.clearRect(0, 0, canvas.width, canvas.height);
+      brush.globalCompositeOperation = 'lighter';
+      draw(index, 1 - fade);
+      if (fade > 0 && index + 1 < frames.length) draw(index + 1, fade);
+      brush.globalCompositeOperation = 'source-over';
+      brush.globalAlpha = 1;
+      previous = position;
+    };
+
+    runway.addEventListener('jheiky:story-art', sync);
+    image.addEventListener('load', () => {
+      prepareTiles();
+      failed = tiles.length !== frames.length;
+      sync();
+    }, { once: true });
+    image.addEventListener('error', () => { failed = true; sync(); }, { once: true });
+    image.src = layer.dataset.storyArt;
+    sync();
+  }
+</script>

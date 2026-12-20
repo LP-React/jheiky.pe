@@ -23,15 +23,13 @@ html:has(.experience-header) { scrollbar-gutter: stable; }
 .landing-text-link:hover { text-decoration-thickness: 2px; }
 
 .experience-header { position: fixed; z-index: 5; inset: 1rem var(--scene-edge) auto; pointer-events: none; display: flex; align-items: center; justify-content: space-between; }
-.landing-brand, .experience-header nav { pointer-events: auto; background: #fdf6f0f2; box-shadow: 0 1px 4px #3316080d; border: 1px solid #95251f22; border-radius: 99px; }
-.landing-brand { padding: 0.7rem 0.95rem 0.5rem; color: var(--brand-burgundy); font: 700 clamp(1.2rem, 2.3vw, 1.85rem)/1 var(--landing-rounded); letter-spacing: -0.095em; text-decoration: none; }
-.landing-brand span { color: #a66b2d; }
-.experience-header nav { display: flex; gap: 0.15rem; padding: 0.19rem; }
-.experience-header nav a { padding: 0.55rem 0.84rem; color: var(--brand-burgundy); border-radius: 99px; font-weight: 680; font-size: 0.78rem; text-decoration: none; }
-.experience-header nav a:hover { background: var(--landing-paper); }
+.landing-brand { pointer-events: auto; display: block; border-radius: 0.45rem; overflow: hidden; background: var(--brand-burgundy); box-shadow: 0 2px 6px #33160824; }
+.landing-brand img { display: block; width: clamp(3.15rem, 5vw, 4.25rem); height: auto; }
 .reading-progress { position: fixed; inset: 0 0 auto; height: 2px; background: var(--brand-burgundy); transform: scaleX(0); transform-origin: left; }
 
 .scene-anchors { display: none; }
+.scene-runway { --pattern-width: clamp(35rem, 67vw, 64rem); --pattern-height: calc(var(--pattern-width) * 0.707); }
+@keyframes brand-drift { to { background-position: var(--pattern-width) calc(-1 * var(--pattern-height)); } }
 .scene-runway[data-cinematic] {
   --scene-height: 100svh;
   position: relative;
@@ -79,13 +77,14 @@ html:has(.experience-header) { scrollbar-gutter: stable; }
 .scene-next { position: absolute; bottom: 1.5rem; right: var(--scene-edge); display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border: 1px solid #95251f48; border-radius: 50%; background: var(--brand-cream); color: var(--brand-burgundy); text-decoration: none; transition: transform 180ms ease; }
 .scene-next:hover { transform: translateY(3px); }
 
-.shelf-scene { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; background: #dec6a9; }
+.shelf-scene { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; background: radial-gradient(ellipse at 50% 68%, #e8ceb0, #f3e4d2 68%); }
+.shelf-scene::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--brand-mixed) 0 0 / var(--pattern-width) var(--pattern-height) repeat; opacity: 0.32; mix-blend-mode: multiply; mask-image: radial-gradient(ellipse at center, transparent 43%, #000 95%); }
 .shelf-heading { text-align: center; padding-block: 4rem 0.55rem; }
 .shelf-heading h2 { font-size: clamp(1.8rem, 4vw, 3rem); }
 .shelf-hint { color: var(--landing-ink); font-size: 0.9rem; }
 .shelf-hint span:first-child { display: none; }
 .shelf-scroll { overflow-x: auto; overflow-y: hidden; scrollbar-color: #95251f55 transparent; overscroll-behavior-inline: contain; }
-.shelf-rail { position: relative; width: clamp(38rem, 94svh, 72rem); max-width: none; margin-inline: auto; aspect-ratio: 3 / 2; }
+.shelf-rail { position: relative; width: clamp(38rem, 100svh, 74rem); max-width: none; margin-inline: auto; aspect-ratio: 3 / 2; }
 .shelf-rail > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .shelf-piece { position: absolute; top: 3%; height: 48%; left: var(--piece-x); width: 19%; transform: translateX(-50%); display: flex; align-items: end; justify-content: center; padding: 0; color: var(--brand-burgundy); background: transparent; border: 1px solid transparent; border-radius: 48% 48% 0.6rem 0.6rem; cursor: pointer; }
 .shelf-piece[data-row='1'] { top: 56%; height: 39%; }
@@ -105,8 +104,12 @@ html:has(.shelf-detail[open]) { overflow: hidden; }
 .piece-dismiss:hover { border-color: var(--brand-burgundy); }
 
 .contact-scene { display: grid; align-items: center; background: var(--brand-burgundy); color: var(--brand-cream); }
-.contact-scene::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--brand-geometric) center / clamp(34rem, 65vw, 68rem) auto repeat; opacity: 0.36; filter: invert(1) grayscale(1); mix-blend-mode: screen; mask-image: radial-gradient(ellipse at center, transparent 26%, #000 83%); }
-.contact-flower { position: absolute; bottom: 9%; right: var(--scene-edge); opacity: 0.7; mix-blend-mode: screen; filter: invert(1) sepia(1) saturate(2); }
+.contact-scene::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--brand-geometric) 0 0 / var(--pattern-width) var(--pattern-height) repeat; opacity: 0.57; filter: invert(1) grayscale(1); mix-blend-mode: screen; mask-image: radial-gradient(ellipse at center, transparent 22%, #000 80%); }
+.contact-ornaments { position: absolute; inset: 0; pointer-events: none; color: #f5c58a; }
+.contact-ornaments > span { position: absolute; line-height: 1; opacity: 0.56; }
+.contact-ornaments > :first-child { left: 17%; bottom: 18%; mix-blend-mode: screen; filter: invert(1) sepia(1) saturate(1.2); }
+.contact-ornaments > :nth-child(2) { top: 23%; right: 20%; font-size: 2rem; }
+.contact-ornaments > :nth-child(3) { bottom: 20%; right: 13%; font-size: 1.35rem; }
 .contact-layout { display: grid; gap: 1.2rem; justify-items: center; padding-block: 6rem 3rem; text-align: center; }
 .contact-layout h2 { max-width: 19ch; color: inherit; font-size: clamp(2rem, 5vw, 3.7rem); }
 .contact-layout > .landing-text-link { color: var(--brand-cream); }
@@ -137,7 +140,16 @@ html:has(.shelf-detail[open]) { overflow: hidden; }
   .piece-description { padding: 1.2rem 1rem 1.5rem; }
 }
 
-@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  :is(.contact-scene, .shelf-scene)::before { animation: brand-drift 76s linear infinite; }
+  .contact-ornaments > span { animation: ornament-float 5.6s ease-in-out infinite alternate; }
+  .contact-ornaments > :nth-child(2) { animation-delay: -1.4s; }
+  .contact-ornaments > :nth-child(3) { animation-delay: -3.1s; }
+  @keyframes ornament-float { from { transform: translate(-3px, 8px) rotate(-9deg); } to { transform: translate(4px, -14px) rotate(8deg); } }
+  .scene-runway[data-cinematic] .scene-viewport > :not([data-visible])::before,
+  .scene-runway[data-cinematic] .contact-scene:not([data-visible]) .contact-ornaments > span { animation-play-state: paused; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .landing-button, .scene-next, .shelf-piece > span { transition: none; }

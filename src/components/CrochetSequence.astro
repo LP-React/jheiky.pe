@@ -10,14 +10,10 @@ const sprite = await getImage({ src: frames, format: 'webp', quality: 83 });
     <div class="crochet-panel" data-crochet-panel>
       <div
         class="crochet-frame"
-        data-crochet-frame
-        data-sprite={sprite.src}
         style={`--crochet-sprite: url("${sprite.src}")`}
         role="img"
         aria-label="Una hebra de algodón crema se convierte en un conejo de crochet con bufanda borgoña"
-      >
-        <canvas width="768" height="682" aria-hidden="true"></canvas>
-      </div>
+      ></div>
 
       <div class="landing-shell crochet-layout">
         <div class="crochet-copy">
@@ -59,8 +55,8 @@ const sprite = await getImage({ src: frames, format: 'webp', quality: 83 });
     content: '';
     position: absolute;
     inset: 0;
-    background: var(--brand-mixed) center / clamp(34rem, 69vw, 73rem) auto repeat;
-    opacity: 0.5;
+    background: var(--brand-mixed) 0 0 / var(--pattern-width) var(--pattern-height) repeat;
+    opacity: 0.72;
     mix-blend-mode: multiply;
     mask-image: radial-gradient(ellipse at center, transparent 25%, #000 84%);
   }
@@ -93,7 +89,7 @@ const sprite = await getImage({ src: frames, format: 'webp', quality: 83 });
 
   .crochet-frame {
     position: absolute;
-    left: calc(50% - var(--rabbit-shift, 0%));
+    left: 50%;
     top: 46%;
     height: min(49svh, 28rem);
     aspect-ratio: 9 / 8;
@@ -105,16 +101,16 @@ const sprite = await getImage({ src: frames, format: 'webp', quality: 83 });
 
   .crochet-loader { display: none; position: absolute; z-index: 2; inset: 0; place-content: center; justify-items: center; gap: 0.65rem; background: #f7ede0 var(--brand-geometric) center / min(90vw, 41rem) auto repeat; background-blend-mode: multiply; color: var(--brand-burgundy); font-size: 0.9rem; pointer-events: none; }
   .crochet-loader span:last-child { background: var(--brand-cream); border-radius: 99px; padding: 0.25rem 0.75rem; }
-  [data-loading] .crochet-loader { display: grid; }
+  :global([data-art-loading]) .crochet-loader { display: grid; }
 
   @media (prefers-reduced-motion: no-preference) {
-    [data-loading] .brand-flower { animation: bloom 1.2s ease-in-out infinite alternate; }
+    .crochet-panel::before { animation: brand-drift 90s linear infinite; }
+    :global([data-cinematic]) .crochet-sequence:not([data-visible]) .crochet-panel::before { animation-play-state: paused; }
+    :global([data-art-loading]) .brand-flower { animation: bloom 1.2s ease-in-out infinite alternate; }
     @keyframes bloom { from { scale: 0.85; opacity: 0.55; } to { scale: 1.05; opacity: 1; } }
   }
 
-  .crochet-frame canvas { display: block; width: 100%; height: 100%; visibility: hidden; }
-  [data-active] .crochet-frame { background-position: 0 0; }
-  [data-active] .crochet-frame canvas { visibility: visible; }
+  :global([data-cinematic][data-art-ready]) .crochet-frame { visibility: hidden; }
 
   .crochet-controls {
     display: none;
@@ -149,44 +145,21 @@ const sprite = await getImage({ src: frames, format: 'webp', quality: 83 });
 
 <script>
   const stages = [
-    { start: 8, label: 'Los detalles' },
-    { start: 5, label: 'El cuerpo' },
-    { start: 2, label: 'Las puntadas' },
+    { start: 0.68, label: 'Los detalles' },
+    { start: 0.38, label: 'El cuerpo' },
+    { start: 0.13, label: 'Las puntadas' },
   ];
-  const columnCount = 4;
-  const rowCount = 3;
-  const frameCount = columnCount * rowCount;
-  const knittingEnds = 0.71;
 
   for (const section of document.querySelectorAll<HTMLElement>('[data-crochet]')) {
-    const frame = section.querySelector<HTMLElement>('[data-crochet-frame]');
     const panel = section.querySelector<HTMLElement>('[data-crochet-panel]');
-    const canvas = frame?.querySelector('canvas');
-    const context = canvas?.getContext('2d', { alpha: false });
     const label = section.querySelector<HTMLElement>('[data-crochet-label]');
     const progressBar = section.querySelector<HTMLElement>('[data-crochet-progress]');
     const notes = section.querySelectorAll<HTMLElement>('[data-crochet-note]');
-    if (!frame?.dataset.sprite || !panel || !canvas || !context || !label || !progressBar) continue;
+    if (!panel || !label || !progressBar) continue;
 
-    const sprite = new Image();
     let currentStage = '';
-    let previousFrameProgress = -1;
-    let spriteFailed = false;
-
-    const drawFrame = (index: number, alpha = 1) => {
-      const width = sprite.naturalWidth / columnCount;
-      const height = sprite.naturalHeight / rowCount;
-      const left = index % columnCount * width;
-      const top = Math.floor(index / columnCount) * height;
-      context.globalAlpha = alpha;
-      context.drawImage(sprite, left + 1, top + 1, width - 2, height - 2, 0, 0, canvas.width, canvas.height);
-      context.globalAlpha = 1;
-    };
 
     const paint = (progress: number) => {
-      const approach = Math.max(0, Math.min((progress - knittingEnds) / (1 - knittingEnds), 1));
-      panel.style.setProperty('--rabbit-shift', `${approach * -6}%`);
-
       const notePosition = progress < 0.24 ? 0 : progress < 0.49 ? 1 : 2;
       const noteStart = [0, 0.24, 0.49][notePosition];
       const noteEnd = [0.24, 0.49, 0.93][notePosition];
@@ -196,18 +169,8 @@ const sprite = await getImage({ src: frames, format: 'webp', quality: 83 });
         if (index === notePosition) note.style.opacity = String(noteOpacity);
       });
 
-      const frameProgress = Math.min(progress / knittingEnds, 1);
-      if (frameProgress === previousFrameProgress) return;
-      previousFrameProgress = frameProgress;
-      const position = frameProgress * (frameCount - 1);
-      const first = Math.floor(position);
-      const blend = position - first;
-      drawFrame(first);
-      if (first < frameCount - 1 && blend > 0) {
-        drawFrame(first + 1, blend * blend * (3 - 2 * blend));
-      }
-      progressBar.style.transform = `scaleX(${frameProgress})`;
-      const stage = frameProgress === 1 ? 'El amigurumi' : stages.find(({ start }) => position >= start)?.label ?? 'La hebra';
+      progressBar.style.transform = `scaleX(${progress})`;
+      const stage = progress === 1 ? 'El amigurumi' : stages.find(({ start }) => progress >= start)?.label ?? 'La hebra';
       if (stage !== currentStage) {
         currentStage = stage;
         label.textContent = stage;
@@ -216,23 +179,16 @@ const sprite = await getImage({ src: frames, format: 'webp', quality: 83 });
 
     const sync = () => {
       if (section.dataset.progress === undefined) {
-        panel.style.removeProperty('--rabbit-shift');
         notes.forEach((note, index) => { note.hidden = index !== 0; note.style.removeProperty('opacity'); });
-        previousFrameProgress = -1;
         delete section.dataset.active;
-        delete section.dataset.loading;
         return;
       }
-      section.toggleAttribute('data-loading', !sprite.naturalWidth && !spriteFailed);
-      if (!sprite.naturalWidth) return;
       section.dataset.active = 'true';
       paint(Number(section.dataset.progress));
     };
 
     section.addEventListener('jheiky:crochet-progress', sync);
-    sprite.addEventListener('load', sync, { once: true });
-    sprite.addEventListener('error', () => { spriteFailed = true; sync(); }, { once: true });
-    sprite.src = frame.dataset.sprite;
+    sync();
 
     panel.addEventListener('pointermove', (event) => {
       if (event.pointerType !== 'mouse' || !section.hasAttribute('data-active')) return;

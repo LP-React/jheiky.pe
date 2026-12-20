@@ -4,7 +4,6 @@ import { scroll } from 'motion';
 const chapterStops = [0, 0.33, 0.70, 0.87];
 const fadeLength = 0.078;
 const clamp = (progress: number) => Math.min(1, Math.max(0, progress));
-const packingStages = ['La caja y el papel seda', 'El conejo entra en la caja', 'La tarjeta de cuidados', 'Se dobla el papel', 'El sello de Jheiky', 'Listo para regalar'];
 
 export function mountSceneTimeline(runway: HTMLElement) {
   const viewport = runway.querySelector<HTMLElement>('[data-scene-viewport]');
@@ -14,7 +13,9 @@ export function mountSceneTimeline(runway: HTMLElement) {
 
   const ids = scenes.map((scene) => scene.id);
   const progressBar = document.querySelector<HTMLElement>('.reading-progress');
-  const packingLabel = scenes[1].querySelector<HTMLElement>('[data-packing-stage]');
+  const letterWords = scenes[1].querySelectorAll<HTMLElement>('[data-letter-word]');
+  const knittingEnd = chapterStops[1] - fadeLength - 0.015;
+  const packingEnd = chapterStops[2] - fadeLength;
   const motionAllowed = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 481px)');
   let stopScroll: VoidFunction | undefined;
   let activeChapter = 0;
@@ -24,7 +25,7 @@ export function mountSceneTimeline(runway: HTMLElement) {
   let frame = 0;
   let crochetProgress: number | null = null;
   let giftProgress: number | null = null;
-  let packingStage = -1;
+  let writtenWords = -1;
 
   const paintCrochet = (progress: number | null) => {
     if (progress === crochetProgress) return;
@@ -39,32 +40,22 @@ export function mountSceneTimeline(runway: HTMLElement) {
     if (giftProgress === progress) return;
     giftProgress = progress;
     const gift = scenes[1];
-    const properties = [
-      '--ink-first', '--ink-second', '--ink-third', '--gift-sparks', '--spark-rise',
-      '--pack-x', '--pack-y', '--pack-next-x', '--pack-next-y', '--pack-opacity',
-    ];
+    const properties = ['--letter-opacity', '--letter-rise', '--gift-sparks', '--spark-rise'];
     if (progress === null) {
       properties.forEach((property) => gift.style.removeProperty(property));
-      if (packingLabel) packingLabel.textContent = packingStages[packingStages.length - 1];
-      packingStage = -1;
+      letterWords.forEach((word) => word.removeAttribute('data-written'));
+      writtenWords = -1;
       return;
     }
-    const position = clamp(progress / 0.9) * (packingStages.length - 1);
-    const first = Math.floor(position);
-    const next = Math.min(first + 1, packingStages.length - 1);
-    const change = clamp((position - first - 0.24) / 0.64);
-    const alpha = change * change * (3 - 2 * change);
-    const stage = alpha >= 0.5 ? next : first;
-    if (stage !== packingStage && packingLabel) {
-      packingLabel.textContent = packingStages[stage];
-      packingStage = stage;
+    const wordCount = Math.floor(clamp((progress - 0.35) / 0.45) * letterWords.length);
+    if (writtenWords !== wordCount) {
+      letterWords.forEach((word, index) => word.toggleAttribute('data-written', index < wordCount));
+      writtenWords = wordCount;
     }
-    const ink = [0.21, 0.39, 0.57].map((start) => `${clamp((progress - start) / 0.18) * 100}%`);
-    const sparkle = Math.min(clamp((progress - 0.70) / 0.10), clamp((1 - progress) / 0.10));
+    const arrival = clamp((progress - 0.28) / 0.18);
+    const sparkle = Math.min(clamp((progress - 0.81) / 0.08), clamp((1 - progress) / 0.08));
     const values = [
-      ...ink, String(sparkle), `${-14 * clamp((progress - 0.70) / 0.30)}px`,
-      `${first % 3 * 50}%`, `${Math.floor(first / 3) * 100}%`,
-      `${next % 3 * 50}%`, `${Math.floor(next / 3) * 100}%`, String(alpha),
+      String(arrival), `${(1 - arrival) * 12}px`, String(sparkle), `${-10 * clamp((progress - 0.81) / 0.19)}px`,
     ];
     properties.forEach((property, index) => gift.style.setProperty(property, values[index]));
   };
@@ -92,8 +83,14 @@ export function mountSceneTimeline(runway: HTMLElement) {
     });
 
     progressBar?.style.setProperty('transform', `scaleX(${progress})`);
-    paintCrochet(clamp(progress / (chapterStops[1] - fadeLength)));
-    paintGift(clamp((progress - chapterStops[1]) / (chapterStops[2] - fadeLength - chapterStops[1])));
+    const knitting = clamp(progress / knittingEnd);
+    const packing = clamp((progress - knittingEnd) / (packingEnd - knittingEnd));
+    runway.dataset.artPosition = String((knitting + packing) * 7);
+    runway.style.setProperty('--art-opacity', String(outgoing > 1 ? 0 : outgoing === 1 ? 1 - blend : 1));
+    runway.style.setProperty('--art-compose', String(clamp((packing - 0.2) / 0.35)));
+    runway.dispatchEvent(new Event('jheiky:story-art'));
+    paintCrochet(knitting);
+    paintGift(packing);
   };
 
   const tick = (time: number) => {
@@ -117,6 +114,7 @@ export function mountSceneTimeline(runway: HTMLElement) {
       previousTime = 0;
       anchors.replaceChildren();
       delete runway.dataset.cinematic;
+      runway.removeAttribute('data-art-loading');
       scenes.forEach((scene, index) => {
         scene.id = ids[index];
         scene.inert = false;
