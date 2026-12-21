@@ -93,21 +93,24 @@ html:has(.experience-header) { scrollbar-gutter: stable; }
 .shelf-scroll { flex-shrink: 0; overflow-x: auto; overflow-y: hidden; scrollbar-color: #95251f55 transparent; overscroll-behavior-inline: contain; }
 .shelf-rail { width: min(100%, clamp(38rem, 100svh, 74rem)); margin-inline: auto; display: grid; gap: clamp(0.4rem, 2svh, 1.25rem); }
 .shelf-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: relative; isolation: isolate; padding-inline: 0.6rem; }
-.shelf-row::before { content: ''; position: absolute; inset: auto 0 0; height: 1.45rem; z-index: -1; background: repeating-linear-gradient(2deg, #fff0 0 2px, #70462b1c 2px 3px, #fff0 3px 7px), linear-gradient(#d4a576 0 39%, #b47b4d 40%, #a76740 87%, #955b3c); mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
-.shelf-piece { display: grid; height: clamp(9rem, 29svh, 16.5rem); grid-template-rows: minmax(0, 1fr) auto; justify-items: center; padding: 0 0.15rem; color: var(--brand-burgundy); border-radius: 0.6rem; text-decoration: none; }
+.shelf-row::before { content: ''; position: absolute; inset: auto 0 1.75rem; height: 0.6rem; z-index: -1; background: linear-gradient(#d7ac80 0 32%, #b8845d 33%, #ac734a); box-shadow: 0 0.3rem 0.35rem #58362016; mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
+.shelf-piece { display: grid; height: clamp(9rem, 29svh, 16.5rem); grid-template-rows: minmax(0, 1fr) 2.2rem; justify-items: center; padding: 0 0.15rem; color: var(--landing-ink); border-radius: 0.6rem; text-decoration: none; }
 .shelf-piece img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; pointer-events: none; }
-.shelf-piece > span { padding: 0.32rem 0.75rem; border-radius: 99px; background: var(--brand-cream); font-size: 0.8rem; font-weight: 680; transition: translate 200ms ease, background 200ms ease; }
-.shelf-piece:focus-visible > span { translate: 0 -0.3rem; background: var(--brand-burgundy); color: var(--brand-cream); }
+.shelf-piece > span { align-self: end; border-bottom: 1px solid #9b66386e; font-size: 0.8rem; font-weight: 640; line-height: 1.3; transition: color 180ms ease, border-color 180ms ease; }
+.shelf-piece:focus-visible { outline-offset: -2px; }
+.shelf-piece:focus-visible > span { color: var(--brand-burgundy); border-color: currentColor; }
 @media (hover: hover) {
-  .shelf-piece:hover > span { translate: 0 -0.3rem; background: var(--brand-burgundy); color: var(--brand-cream); }
+  .shelf-piece:hover > span { color: var(--brand-burgundy); border-color: currentColor; }
 }
 .shelf-footer { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 0.65rem 1.4rem; padding-block: 0.8rem; }
 
 html:has(.shelf-detail[open]) { overflow: hidden; }
-.shelf-detail { background: var(--brand-cream); color: var(--text-color); width: min(63rem, calc(100% - 2rem)); max-height: calc(100svh - 2rem); padding: 0; border: 0; border-radius: 1rem; overflow: visible; }
+.shelf-detail { background: var(--brand-cream); color: var(--text-color); width: min(53rem, calc(100% - 2rem)); max-height: calc(var(--scene-height) - var(--scene-top) - max(1rem, var(--scene-bottom))); padding: 0; border: 0; border-radius: 1rem; overflow: auto; }
 .shelf-detail::backdrop { background: #2a1b16b5; backdrop-filter: blur(4px); }
-.piece-layout { position: relative; display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; }
-.piece-closeup { position: relative; z-index: 1; aspect-ratio: 1.1; border-radius: 1rem 0 0 1rem; background: #dec6a9 center / contain no-repeat; transform-origin: top left; }
+.piece-layout { position: relative; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; }
+.piece-closeup { position: relative; isolation: isolate; aspect-ratio: 1.14; overflow: clip; background: radial-gradient(ellipse at 50% 43%, #f7e8d6 0%, #e6ceb3 74%, #ddc0a2); }
+.piece-closeup img { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box; padding: 0.75rem; object-fit: contain; opacity: 0; }
+.piece-closeup img[data-ready] { opacity: 1; }
 .piece-description { display: grid; gap: 1rem; padding: clamp(1rem, 4vw, 3rem); }
 .piece-description h2 { font-size: clamp(2.2rem, 5vw, 4.5rem); }
 .piece-dismiss { z-index: 2; position: absolute; top: 0.75rem; right: 0.75rem; width: 2.6rem; height: 2.6rem; display: grid; place-items: center; padding: 0; border: 1px solid var(--landing-border); border-radius: 50%; color: var(--brand-burgundy); background: var(--brand-cream); font: 1.5rem/1 system-ui; cursor: pointer; }
@@ -154,7 +157,6 @@ html:has(.shelf-detail[open]) { overflow: hidden; }
   .shelf-row { grid-template-columns: repeat(5, var(--shelf-slot)); padding-inline: var(--scene-edge); }
   .shelf-row:first-child .shelf-piece { scroll-snap-align: start; }
   .shelf-piece { height: clamp(5.8rem, 21svh, 10.75rem); }
-  .shelf-piece > span { padding: 0.28rem 0.55rem; }
   .shelf-footer { gap: 0.25rem 0.85rem; padding-block: 0.8rem 0; }
   .shelf-footer .landing-text-link { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2.75rem; }
   .shelf-footer .landing-button { padding-inline: 0.75rem; gap: 0.45rem; text-align: center; }
@@ -166,8 +168,7 @@ html:has(.shelf-detail[open]) { overflow: hidden; }
   .contact-form select, .contact-form textarea { font-size: 1rem; min-height: 2.75rem; }
   .contact-layout > .landing-text-link { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2.75rem; }
   .piece-layout { grid-template-columns: minmax(0, 1fr); }
-  .shelf-detail { max-height: calc(100svh - var(--scene-top) - max(1rem, var(--scene-bottom))); overflow-y: auto; }
-  .piece-closeup { aspect-ratio: 1.2; max-height: 46svh; border-radius: 1rem 1rem 0 0; }
+  .piece-closeup { aspect-ratio: 1.2; max-height: 46dvh; }
   .piece-description { gap: 0.75rem; padding: 1.15rem 1rem 1.35rem; }
   .piece-dismiss { width: 2.75rem; height: 2.75rem; }
 }
@@ -183,14 +184,20 @@ html:has(.shelf-detail[open]) { overflow: hidden; }
   .shelf-piece { height: clamp(4.8rem, 24svh, 7rem); }
   .shelf-footer { padding-block: 0.45rem max(0.65rem, var(--scene-bottom)); }
   .contact-layout { gap: 0.7rem; padding-block: calc(var(--scene-top) + 2.85rem) max(1rem, var(--scene-bottom)); }
-  .shelf-detail { overflow-y: auto; }
   .piece-layout { grid-template-columns: 1fr 1fr; }
-  .piece-closeup { max-height: calc(100svh - 2rem); border-radius: 1rem 0 0 1rem; }
+  .piece-closeup { max-height: calc(var(--scene-height) - 2rem); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
   .experience-header { transition: color 200ms ease; }
+  .shelf-detail[open] { animation: piece-card-in 220ms ease-out both; }
+  .piece-closeup img[data-ready] { animation: piece-photo-in 440ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both; }
+  @keyframes piece-card-in { from { opacity: 0; transform: translateY(0.45rem); } }
+  @keyframes piece-photo-in {
+    from { opacity: 0; transform: translateY(0.45rem) scale(0.86); }
+    to { opacity: 1; transform: none; }
+  }
   :is(.contact-scene, .shelf-scene)::before { animation: brand-drift 76s linear infinite; }
   .contact-ornaments > span { animation: ornament-float 5.6s ease-in-out infinite alternate; }
   .contact-ornaments > :nth-child(2) { animation-delay: -1.4s; }

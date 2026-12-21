@@ -29,7 +29,7 @@ const rows = [photos.slice(0, 5), photos.slice(5)];
           {row.map(({ name, detail, source, closeup }) => (
             <a class="shelf-piece" href="/amigurumis/" data-piece={name} data-description={detail} data-closeup-src={closeup.src}>
               <Image src={source} alt="" widths={[220, 400]} sizes="(max-width: 680px) 124px, 190px" quality={90} format="webp" />
-              <span>{name} <span aria-hidden="true">↗</span></span>
+              <span>{name}</span>
             </a>
           ))}
         </div>
@@ -43,7 +43,9 @@ const rows = [photos.slice(0, 5), photos.slice(5)];
 
   <dialog class="shelf-detail" aria-labelledby="piece-name">
     <div class="piece-layout">
-      <div class="piece-closeup" data-closeup role="img"></div>
+      <div class="piece-closeup">
+        <img data-closeup alt="" width="1100" height="1100" />
+      </div>
       <div class="piece-description">
         <h2 id="piece-name" data-piece-name></h2>
         <p data-piece-description></p>
@@ -57,70 +59,55 @@ const rows = [photos.slice(0, 5), photos.slice(5)];
 <script>
   for (const shelf of document.querySelectorAll('[data-shelf]')) {
     const dialog = shelf.querySelector('dialog');
-    const closeup = shelf.querySelector<HTMLElement>('[data-closeup]');
+    const closeup = shelf.querySelector<HTMLImageElement>('[data-closeup]');
     const name = shelf.querySelector<HTMLElement>('[data-piece-name]');
     const description = shelf.querySelector<HTMLElement>('[data-piece-description]');
     const selection = shelf.querySelector('[data-piece-select]');
     const dismiss = shelf.querySelector<HTMLButtonElement>('.piece-dismiss');
     if (!dialog || !closeup || !name || !description || !selection || !dismiss) continue;
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let selected: HTMLAnchorElement | undefined;
-    let effect: Animation | undefined;
-    let closing = false;
+    let imageRequest = 0;
 
-    const keyframeFor = (source: DOMRect, destination: DOMRect) => ({
-      transform: `translate(${source.left - destination.left}px, ${source.top - destination.top}px) scale(${source.width / destination.width}, ${source.height / destination.height})`,
-      borderRadius: '12px',
-    });
+    const reveal = async (link: HTMLAnchorElement, source: string) => {
+      const request = ++imageRequest;
+      delete closeup.dataset.ready;
+      closeup.src = source;
+      try {
+        await closeup.decode();
+      } catch {
+        if (request !== imageRequest || !dialog.open) return;
+        const preview = link.querySelector('img')?.currentSrc;
+        if (!preview) return;
+        closeup.src = preview;
+        if (!await closeup.decode().then(() => true, () => false)) return;
+      }
+      if (request === imageRequest && dialog.open) closeup.dataset.ready = '';
+    };
 
-    for (const button of shelf.querySelectorAll<HTMLAnchorElement>('[data-piece]')) {
-      button.setAttribute('aria-haspopup', 'dialog');
-      button.addEventListener('click', (event) => {
+    for (const link of shelf.querySelectorAll<HTMLAnchorElement>('[data-piece]')) {
+      link.setAttribute('aria-haspopup', 'dialog');
+      link.addEventListener('click', (event) => {
+        const source = link.dataset.closeupSrc;
+        if (!source) return;
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        const source = button.getBoundingClientRect();
-        selected = button;
-        closing = false;
-        name.textContent = button.dataset.piece ?? '';
-        description.textContent = button.dataset.description ?? '';
-        closeup.setAttribute('aria-label', name.textContent);
-        closeup.style.backgroundImage = `url("${button.dataset.closeupSrc}")`;
+        selected = link;
+        name.textContent = link.dataset.piece ?? '';
+        description.textContent = link.dataset.description ?? '';
+        closeup.alt = name.textContent;
         dialog.showModal();
-        if (reducedMotion.matches) return;
-        effect = closeup.animate([keyframeFor(source, closeup.getBoundingClientRect()), { transform: 'none' }], {
-          duration: 530,
-          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-        });
+        void reveal(link, source);
       });
     }
 
-    const closeDetail = async () => {
-      if (!dialog.open || closing) return;
-      closing = true;
-      effect?.finish();
-      if (selected && !reducedMotion.matches) {
-        effect = closeup.animate([{ transform: 'none' }, keyframeFor(selected.getBoundingClientRect(), closeup.getBoundingClientRect())], {
-          duration: 250,
-          easing: 'cubic-bezier(0.4, 0, 0.7, 1)',
-        });
-        await effect.finished.catch(() => {});
-      }
-      dialog.close();
-    };
-
-    dismiss.addEventListener('click', closeDetail);
-    dialog.addEventListener('cancel', (event) => {
-      event.preventDefault();
-      void closeDetail();
-    });
+    dismiss.addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', (event) => {
-      if (event.target === dialog) void closeDetail();
+      if (event.target === dialog) dialog.close();
     });
     selection.addEventListener('click', () => {
       if (!selected) return;
       document.dispatchEvent(new CustomEvent('jheiky:select-piece', { detail: selected.dataset.piece }));
-      effect?.cancel();
       dialog.close();
     });
   }
