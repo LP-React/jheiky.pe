@@ -62,9 +62,10 @@ const socialLinks = [
     </div>
 
     <div class="footer-end">
-      <span aria-hidden="true">✧</span>
+      <small>© {new Date().getFullYear()} Jheiky. Todos los derechos reservados.</small>
       <a href="#inicio">Volver arriba <span aria-hidden="true">↑</span></a>
     </div>
+    <p class="footer-credit">Desarrollado por <a href="https://www.layssonpolo.com/en" target="_blank" rel="noopener noreferrer" aria-label="LP, portafolio de Laysson Polo">LP</a></p>
   </div>
 </footer>
 
@@ -136,9 +137,11 @@ const socialLinks = [
   }
   .footer-social a:hover { background: var(--brand-burgundy); color: var(--brand-cream); }
   .footer-phone { margin-top: 0.6rem; font-size: 0.84rem; white-space: nowrap; }
-  .footer-end { display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed #a9784a91; color: var(--brand-burgundy); }
-  .footer-end > span { color: #805626; font-size: 1.3rem; }
-  .footer-end a { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; font-size: 0.83rem; font-weight: 650; text-underline-offset: 0.27em; }
+  .footer-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; padding-top: 0.5rem; border-top: 1px dashed #a9784a91; }
+  .footer-end small { font-size: 0.78rem; }
+  .footer-end a { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; color: var(--brand-burgundy); font-size: 0.83rem; font-weight: 650; text-underline-offset: 0.27em; }
+  .footer-credit { margin-bottom: 0.45rem; color: #745446; font-size: 0.74rem; }
+  .footer-credit a { text-underline-offset: 0.25em; }
 
   @media (max-width: 680px) {
     .footer-content { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 1.3rem 1rem; }
