@@ -8,13 +8,16 @@ const { id } = Astro.props;
 
 <svg viewBox="0 0 775 623" aria-hidden="true" focusable="false">
   <defs>
+    <clipPath id={`${id}-wordmark`}>
+      <path d="M0 0H775V623H637V561H350V623H0Z" />
+    </clipPath>
     <filter id={id} color-interpolation-filters="sRGB">
       <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 1.28 0 0 -0.2" result="mark" />
       <feFlood flood-color="currentColor" />
       <feComposite in2="mark" operator="in" />
     </filter>
   </defs>
-  <image href="/jheiky-logo.svg" width="775" height="623" filter={`url(#${id})`} />
+  <image href="/jheiky-logo.svg" width="775" height="623" filter={`url(#${id})`} clip-path={`url(#${id}-wordmark)`} />
 </svg>
 
 <style>
