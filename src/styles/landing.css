@@ -24,9 +24,10 @@ html:has(.experience-header) { scrollbar-gutter: stable; }
 .landing-text-link { width: fit-content; color: var(--brand-burgundy); text-decoration-color: currentColor; text-underline-offset: 0.34em; font-size: 0.875rem; font-weight: 700; }
 .landing-text-link:hover { text-decoration-thickness: 2px; }
 
-.experience-header { position: fixed; z-index: 5; inset: var(--scene-top) var(--scene-edge) auto; pointer-events: none; display: flex; align-items: center; justify-content: space-between; }
-.landing-brand { pointer-events: auto; display: block; border-radius: 0.45rem; overflow: hidden; background: var(--brand-burgundy); box-shadow: 0 2px 6px #33160824; }
-.landing-brand img { display: block; width: clamp(3.15rem, 5vw, 4.25rem); height: auto; }
+.experience-header { position: fixed; z-index: 5; inset: var(--scene-top) var(--scene-edge) auto; pointer-events: none; display: grid; justify-items: center; color: #805626; }
+.experience-header[data-dark] { color: var(--brand-cream); }
+.landing-brand { pointer-events: auto; display: block; width: clamp(3.6rem, 5.4vw, 4.45rem); border-radius: 0.25rem; }
+.landing-brand:focus-visible { outline-color: currentColor; }
 .reading-progress { position: fixed; inset: 0 0 auto; height: 2px; background: var(--brand-burgundy); transform: scaleX(0); transform-origin: left; }
 
 .scene-anchors { display: none; }
@@ -134,7 +135,6 @@ html:has(.shelf-detail[open]) { overflow: hidden; }
 
 @media (max-width: 680px) {
   .scene-runway { --scene-travel: 425svh; }
-  .landing-brand img { width: 3.4rem; }
   .scene-next { bottom: max(1rem, var(--scene-bottom)); width: 2.75rem; height: 2.75rem; }
   .shelf-scene {
     --shelf-slot: clamp(7rem, 29vw, 10rem);
@@ -190,6 +190,7 @@ html:has(.shelf-detail[open]) { overflow: hidden; }
 
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
+  .experience-header { transition: color 200ms ease; }
   :is(.contact-scene, .shelf-scene)::before { animation: brand-drift 76s linear infinite; }
   .contact-ornaments > span { animation: ornament-float 5.6s ease-in-out infinite alternate; }
   .contact-ornaments > :nth-child(2) { animation-delay: -1.4s; }

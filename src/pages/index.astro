@@ -8,6 +8,7 @@ import CrochetSequence from '../components/CrochetSequence.astro';
 import AmigurumiShelf from '../components/AmigurumiShelf.astro';
 import GiftMoment from '../components/GiftMoment.astro';
 import StoryboardArt from '../components/StoryboardArt.astro';
+import BrandMark from '../components/BrandMark.astro';
 import mixedPattern from '../assets/landing/patron-mixto.png';
 import geometricPattern from '../assets/landing/patron-geometrico.png';
 import motifs from '../assets/landing/motivos-manual.png';
@@ -40,8 +41,8 @@ const pieces = [
   description="Amigurumis tejidos a mano para regalar. Explora el estante de Jheiky y cuéntanos qué detalle haría especial tu regalo."
   variant="landing"
 >
-  <header slot="header" class="experience-header">
-    <a class="landing-brand" href="#tejido" aria-label="Jheiky, inicio"><img src="/jheiky-logo.svg" alt="" width="68" height="55" /></a>
+  <header slot="header" class="experience-header" data-experience-header>
+    <a class="landing-brand" href="#tejido" aria-label="Jheiky, inicio"><BrandMark id="header-mark" /></a>
     <div class="reading-progress" aria-hidden="true"></div>
   </header>
 

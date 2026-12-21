@@ -1,0 +1,22 @@
+---
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+---
+
+<svg viewBox="0 0 775 623" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id={id} color-interpolation-filters="sRGB">
+      <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 1.28 0 0 -0.2" result="mark" />
+      <feFlood flood-color="currentColor" />
+      <feComposite in2="mark" operator="in" />
+    </filter>
+  </defs>
+  <image href="/jheiky-logo.svg" width="775" height="623" filter={`url(#${id})`} />
+</svg>
+
+<style>
+  svg { display: block; width: 100%; height: auto; }
+</style>

@@ -13,6 +13,7 @@ export function mountSceneTimeline(runway: HTMLElement) {
   if (!anchors || scenes.length !== chapterStops.length) return;
 
   const ids = scenes.map((scene) => scene.id);
+  const header = document.querySelector('[data-experience-header]');
   const progressBar = document.querySelector<HTMLElement>('.reading-progress');
   const letterWords = scenes[1].querySelectorAll<HTMLElement>('[data-letter-word]');
   const knittingEnd = chapterStops[1] - fadeLength - 0.015;
@@ -27,6 +28,12 @@ export function mountSceneTimeline(runway: HTMLElement) {
   let crochetProgress: number | null = null;
   let giftProgress: number | null = null;
   let writtenWords = -1;
+
+  // In the static version, the contact background can scroll underneath the fixed logo.
+  const contactVisibility = new IntersectionObserver(([entry]) => {
+    if (!runway.hasAttribute('data-cinematic')) header?.toggleAttribute('data-dark', entry.isIntersecting);
+  }, { rootMargin: '0px 0px -88% 0px' });
+  contactVisibility.observe(scenes[2]);
 
   const paintCrochet = (progress: number | null) => {
     if (progress === crochetProgress) return;
@@ -70,6 +77,7 @@ export function mountSceneTimeline(runway: HTMLElement) {
     const ratio = nextStop === undefined ? 0 : clamp((progress - (nextStop - fadeLength)) / fadeLength);
     const blend = ratio * ratio * (3 - 2 * ratio);
     activeChapter = blend >= 0.5 ? incoming : outgoing;
+    header?.toggleAttribute('data-dark', activeChapter === 2);
 
     scenes.forEach((scene, index) => {
       const visible = index === outgoing || (index === incoming && blend > 0);
