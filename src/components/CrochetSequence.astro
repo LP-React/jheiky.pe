@@ -57,7 +57,7 @@ const rabbit = await getImage({ src: finishedRabbit, width: 850, format: 'webp',
     position: absolute;
     inset: 0;
     background: var(--brand-mixed) 0 0 / var(--pattern-width) var(--pattern-height) repeat;
-    opacity: 0.72;
+    opacity: 0.93;
     mix-blend-mode: multiply;
     mask-image: radial-gradient(ellipse at center, transparent 25%, #000 84%);
   }
@@ -103,7 +103,7 @@ const rabbit = await getImage({ src: finishedRabbit, width: 850, format: 'webp',
   :global([data-art-loading]) .crochet-loader { display: grid; }
 
   @media (prefers-reduced-motion: no-preference) {
-    .crochet-panel::before { animation: brand-drift 90s linear infinite; }
+    .crochet-panel::before { animation: brand-drift 54s linear infinite; }
     :global([data-cinematic]) .crochet-sequence:not([data-visible]) .crochet-panel::before { animation-play-state: paused; }
     :global([data-art-loading]) .brand-flower { animation: bloom 1.2s ease-in-out infinite alternate; }
     @keyframes bloom { from { scale: 0.85; opacity: 0.55; } to { scale: 1.05; opacity: 1; } }

@@ -22,7 +22,6 @@ const initialMessage = 'Hola, Jheiky. Quisiera consultar por un amigurumi person
           <span data-order-caption data-current={index === 0 || undefined} aria-hidden={index !== 0}>{caption}</span>
         ))}
       </figcaption>
-      <button class="order-rotation" type="button" aria-label="Pausar ejemplos" data-order-rotation hidden></button>
     </figure>
 
     <div class="order-card">
@@ -50,15 +49,13 @@ const initialMessage = 'Hola, Jheiky. Quisiera consultar por un amigurumi person
 <script>
   const examples = document.querySelector<HTMLElement>('[data-order-examples]');
   const scene = examples?.closest<HTMLElement>('.contact-scene');
-  const rotation = examples?.querySelector<HTMLButtonElement>('[data-order-rotation]');
 
-  if (examples && scene && rotation) {
+  if (examples && scene) {
     const images = Array.from(examples.querySelectorAll<HTMLImageElement>('[data-order-image]'));
     const captions = Array.from(examples.querySelectorAll<HTMLElement>('[data-order-caption]'));
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     let current = 0;
     let inView = false;
-    let paused = motion.matches;
     let timer: number | undefined;
 
     const advance = () => {
@@ -77,15 +74,13 @@ const initialMessage = 'Hola, Jheiky. Quisiera consultar por un amigurumi person
     };
 
     const syncRotation = () => {
-      const playing = inView && !scene.inert && !document.hidden && !paused;
+      const playing = inView && !scene.inert && !document.hidden && !motion.matches;
       if (playing && timer === undefined) timer = window.setInterval(advance, 2000);
       if (!playing) {
         window.clearInterval(timer);
         timer = undefined;
       }
       examples.toggleAttribute('data-order-playing', playing);
-      rotation.toggleAttribute('data-paused', paused);
-      rotation.setAttribute('aria-label', paused ? 'Reproducir ejemplos' : 'Pausar ejemplos');
     };
 
     new IntersectionObserver(([entry]) => {
@@ -93,16 +88,8 @@ const initialMessage = 'Hola, Jheiky. Quisiera consultar por un amigurumi person
       syncRotation();
     }).observe(examples);
     new MutationObserver(syncRotation).observe(scene, { attributeFilter: ['inert'] });
-    motion.addEventListener('change', () => {
-      paused = motion.matches;
-      syncRotation();
-    });
+    motion.addEventListener('change', syncRotation);
     document.addEventListener('visibilitychange', syncRotation);
-    rotation.addEventListener('click', () => {
-      paused = !paused;
-      syncRotation();
-    });
-    rotation.hidden = false;
     syncRotation();
   }
 
@@ -157,7 +144,7 @@ const initialMessage = 'Hola, Jheiky. Quisiera consultar por un amigurumi person
     z-index: -1;
     inset: 0;
     background: var(--brand-geometric) 0 0 / var(--pattern-width) var(--pattern-height) repeat;
-    opacity: 0.36;
+    opacity: 0.68;
     filter: invert(1) grayscale(1);
     mix-blend-mode: screen;
     mask-image: radial-gradient(ellipse at center, transparent 18%, #000 88%);
@@ -196,25 +183,6 @@ const initialMessage = 'Hola, Jheiky. Quisiera consultar por un amigurumi person
   .order-star, .order-spark { position: absolute; color: #805626; pointer-events: none; line-height: 1; }
   .order-star { top: 16%; right: 18%; font-size: clamp(0.8rem, 3vw, 2rem); }
   .order-spark { bottom: 28%; left: 14%; font-size: clamp(0.5rem, 1.3vw, 1rem); }
-  .order-rotation:not([hidden]) { display: grid; }
-  .order-rotation {
-    position: absolute;
-    z-index: 2;
-    right: max(0rem, calc(50% - 13.5rem));
-    bottom: 2.75rem;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    padding: 0;
-    color: var(--brand-burgundy);
-    border: 1px solid #deb994;
-    border-radius: 50%;
-    background: var(--brand-cream);
-    cursor: pointer;
-  }
-  .order-rotation::before { content: ''; box-sizing: border-box; width: 0.65rem; height: 0.7rem; border-inline: 0.2rem solid currentColor; }
-  .order-rotation[data-paused]::before { width: 0; height: 0; margin-left: 0.12rem; border: 0.35rem solid transparent; border-right: 0; border-left: 0.52rem solid currentColor; }
-  .order-rotation:focus-visible { outline: 2px solid var(--brand-cream); outline-offset: 3px; }
   .order-example figcaption {
     position: relative;
     display: grid;
@@ -286,7 +254,6 @@ const initialMessage = 'Hola, Jheiky. Quisiera consultar por un amigurumi person
     .order-portrait { flex: 0 0 auto; width: clamp(7.75rem, 38vw, 10.75rem); }
     .order-portrait img { width: 103%; filter: drop-shadow(0 0.15rem 0.2rem #69452d32); }
     .order-portrait::before { inset: 0.28rem; }
-    .order-rotation { position: static; flex: 0 0 2.75rem; margin-inline-start: 0.45rem; }
     .order-example figcaption { margin: 0 0 0 0.4rem; width: auto; flex: 1; padding: 0.45rem 0.55rem; font-size: clamp(0.94rem, 3.7vw, 1.14rem); }
     .order-heading h2 { font-size: clamp(1.95rem, 8vw, 2.65rem); }
     .order-heading p { font-size: 0.87rem; }

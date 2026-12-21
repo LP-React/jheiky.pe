@@ -24,11 +24,6 @@ html:has(.experience-header) { scrollbar-gutter: stable; }
 .landing-text-link { width: fit-content; color: var(--brand-burgundy); text-decoration-color: currentColor; text-underline-offset: 0.34em; font-size: 0.875rem; font-weight: 700; }
 .landing-text-link:hover { text-decoration-thickness: 2px; }
 
-.experience-header { position: fixed; z-index: 5; inset: var(--scene-top) var(--scene-edge) auto; pointer-events: none; display: grid; justify-items: center; color: #805626; }
-.experience-header[data-dark] { color: var(--brand-cream); }
-.landing-brand { pointer-events: auto; display: block; width: clamp(3.6rem, 5.4vw, 4.45rem); border-radius: 0.25rem; }
-.landing-brand:focus-visible { outline-color: currentColor; }
-.reading-progress { position: fixed; inset: 0 0 auto; height: 2px; background: var(--brand-burgundy); transform: scaleX(0); transform-origin: left; }
 
 .scene-anchors { display: none; }
 .scene-runway {
@@ -83,16 +78,11 @@ html:has(.experience-header) { scrollbar-gutter: stable; }
 .scene-next { position: absolute; bottom: 1.5rem; right: var(--scene-edge); display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border: 1px solid #95251f48; border-radius: 50%; background: var(--brand-cream); color: var(--brand-burgundy); text-decoration: none; transition: transform 180ms ease; }
 .scene-next:hover { transform: translateY(3px); }
 
-.shelf-scene { display: flex; flex-direction: column; justify-content: center; background: radial-gradient(ellipse at 50% 68%, #e8ceb0, #f3e4d2 68%); }
-.shelf-scene::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--brand-mixed) 0 0 / var(--pattern-width) var(--pattern-height) repeat; opacity: 0.32; mix-blend-mode: multiply; mask-image: radial-gradient(ellipse at center, transparent 43%, #000 95%); }
-.shelf-heading { text-align: center; padding-block: 4rem 0.55rem; }
+.shelf-scene { display: flex; flex-direction: column; justify-content: safe center; background: radial-gradient(ellipse at 50% 68%, #e8ceb0, #f3e4d2 68%); }
+.shelf-scene::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--brand-mixed) 0 0 / var(--pattern-width) var(--pattern-height) repeat; opacity: 0.7; mix-blend-mode: multiply; mask-image: radial-gradient(ellipse at center, transparent 23%, #000 82%); }
+.shelf-heading { text-align: center; padding-block: calc(var(--scene-top) + 4rem) 0.55rem; }
 .shelf-heading h2 { font-size: clamp(2.1rem, 4vw, 3.5rem); }
-.shelf-guide { display: flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 2.75rem; }
-.shelf-hint { color: var(--landing-ink); font-size: 0.96rem; }
-.shelf-pause:not([hidden]) { display: grid; }
-.shelf-pause { place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 1px solid #b9885875; border-radius: 50%; color: var(--brand-burgundy); background: var(--brand-cream); cursor: pointer; }
-.shelf-pause::before { content: ''; box-sizing: border-box; width: 0.65rem; height: 0.7rem; border-inline: 0.2rem solid currentColor; }
-[data-shelf-paused] .shelf-pause::before { width: 0; height: 0; margin-left: 0.12rem; border: 0.35rem solid transparent; border-right: 0; border-left: 0.52rem solid currentColor; }
+.shelf-hint { margin-top: 0.45rem; color: var(--landing-ink); font-size: 0.96rem; }
 .shelf-rail { --shelf-slot: calc(min(100vw, 74rem) / 5); flex-shrink: 0; width: min(100%, 74rem); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(0.4rem, 2svh, 1.25rem); }
 .shelf-row { position: relative; isolation: isolate; overflow: clip; }
 .shelf-row::before { content: ''; position: absolute; inset: auto 0 1.9rem; height: 0.6rem; z-index: -1; background: linear-gradient(#d7ac80 0 32%, #b8845d 33%, #ac734a); box-shadow: 0 0.3rem 0.35rem #58362016; mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
@@ -102,7 +92,7 @@ html:has(.experience-header) { scrollbar-gutter: stable; }
 [data-shelf-loop] .shelf-track { display: flex; width: max-content; animation: shelf-left 37s linear infinite paused; }
 [data-shelf-loop] .shelf-row:first-child .shelf-track { animation-name: shelf-right; }
 [data-shelf-loop] .shelf-group { display: grid; flex: 0 0 auto; grid-template-columns: repeat(5, var(--shelf-slot)); }
-[data-shelf-loop][data-shelf-in-view]:not([inert], [data-shelf-paused], :has(dialog[open])) .shelf-track { animation-play-state: running; }
+[data-shelf-loop][data-shelf-in-view]:not([inert], :has(dialog[open])) .shelf-track { animation-play-state: running; }
 [data-shelf-loop] .shelf-row:is(:active, :has(.shelf-piece:focus-visible)) .shelf-track { animation-play-state: paused !important; }
 @media (hover: hover) {
   [data-shelf-loop] .shelf-row:hover .shelf-track { animation-play-state: paused !important; }
@@ -157,9 +147,9 @@ html:has(.shelf-detail[open]) { overflow: hidden; }
   .shelf-footer .landing-button { font-size: 0.76rem; }
 }
 
-@media (max-height: 480px) and (orientation: landscape) {
+@media (max-height: 540px) and (orientation: landscape) {
   .shelf-scene { justify-content: safe center; }
-  .shelf-heading { padding-block: calc(var(--scene-top) + 2.65rem) 0.3rem; }
+  .shelf-heading { padding-block: calc(var(--scene-top) + 3.45rem) 0.3rem; }
   .shelf-rail { gap: 0.35rem; }
   .shelf-piece { height: clamp(4.8rem, 24svh, 7rem); }
   .shelf-footer { padding-block: 0.45rem max(0.65rem, var(--scene-bottom)); }
@@ -169,7 +159,6 @@ html:has(.shelf-detail[open]) { overflow: hidden; }
 
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
-  .experience-header { transition: color 200ms ease; }
   .shelf-detail[open] { animation: piece-card-in 220ms ease-out both; }
   .piece-closeup img[data-ready] { animation: piece-photo-in 440ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both; }
   @keyframes piece-card-in { from { opacity: 0; transform: translateY(0.45rem); } }
@@ -177,7 +166,7 @@ html:has(.shelf-detail[open]) { overflow: hidden; }
     from { opacity: 0; transform: translateY(0.45rem) scale(0.86); }
     to { opacity: 1; transform: none; }
   }
-  :is(.contact-scene, .shelf-scene)::before { animation: brand-drift 76s linear infinite; }
+  :is(.contact-scene, .shelf-scene)::before { animation: brand-drift 48s linear infinite; }
   .scene-runway[data-cinematic] .scene-viewport > :not([data-visible])::before { animation-play-state: paused; }
 }
 

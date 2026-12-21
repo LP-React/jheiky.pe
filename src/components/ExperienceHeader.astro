@@ -1,0 +1,82 @@
+---
+import BrandMark from './BrandMark.astro';
+
+interface Props {
+  cinematic?: boolean;
+}
+
+const { cinematic = false } = Astro.props;
+const links = [
+  { href: '/amigurumis/', label: 'Amigurumis' },
+  { href: '/materiales/', label: 'Materiales' },
+];
+const currentPath = Astro.url.pathname.replace(/\/$/, '');
+---
+
+<header class="experience-header" data-experience-header>
+  <div class="header-inner">
+    <a class="landing-brand" href={cinematic ? '#tejido' : '/'} aria-label="Jheiky, inicio"><BrandMark id="header-mark" /></a>
+    {!cinematic && (
+      <nav aria-label="Principal">
+        {links.map(({ href, label }) => (
+          <a href={href} aria-current={currentPath === href.replace(/\/$/, '') ? 'page' : undefined}>{label}</a>
+        ))}
+      </nav>
+    )}
+  </div>
+  {cinematic && <div class="progress-track" aria-hidden="true"><div class="reading-progress"></div></div>}
+</header>
+
+<style>
+  .experience-header {
+    --header-surface: #f5e6d4;
+    --header-progress: var(--brand-burgundy);
+    position: fixed;
+    z-index: 5;
+    inset: 0 0 auto;
+    padding-top: calc(var(--scene-top) + 0.23rem);
+    isolation: isolate;
+    pointer-events: none;
+    color: #805626;
+  }
+
+  .experience-header[data-dark] {
+    --header-surface: #87251f;
+    --header-progress: #ecc28b;
+    color: var(--brand-cream);
+  }
+
+  .experience-header::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 -1.85rem;
+    background-color: var(--header-surface);
+    backdrop-filter: blur(16px);
+    mask-image: linear-gradient(#000 0 58%, #000b 76%, transparent);
+  }
+
+  .header-inner { position: relative; display: grid; justify-items: center; width: min(68rem, calc(100% - 2 * var(--scene-edge))); margin-inline: auto; }
+  .landing-brand { pointer-events: auto; display: block; width: clamp(3.6rem, 5.4vw, 4.45rem); border-radius: 0.25rem; }
+  .landing-brand:focus-visible { outline-color: currentColor; }
+
+  nav { position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: center; }
+  nav a { pointer-events: auto; min-height: 2.75rem; display: grid; align-items: center; padding-inline: 0.3rem; font-size: clamp(0.78rem, 2vw, 0.92rem); font-weight: 700; color: var(--brand-burgundy); text-decoration: none; }
+  nav a:is(:hover, [aria-current='page']) { text-decoration: underline; text-underline-offset: 0.32em; }
+
+  .progress-track {
+    position: absolute;
+    inset: max(0.34rem, env(safe-area-inset-top)) var(--scene-edge) auto;
+    height: 5px;
+    border-radius: 99px;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--header-progress) 24%, transparent);
+  }
+  .reading-progress { height: 100%; background: var(--header-progress); border-radius: inherit; transform: scaleX(0); transform-origin: left; }
+  :global(body:not(:has([data-cinematic]))) .progress-track { display: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .experience-header { transition: color 200ms ease; }
+    .experience-header::before { transition: background-color 200ms ease; }
+  }
+</style>

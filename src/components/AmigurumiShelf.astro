@@ -12,10 +12,7 @@ const rows = [photos.slice(0, 5), photos.slice(5)];
 <section id="estante" class="experience-scene shelf-scene" aria-labelledby="shelf-title" data-shelf>
   <div class="landing-shell shelf-heading">
     <h2 id="shelf-title">Los clásicos.</h2>
-    <div class="shelf-guide">
-      <p class="shelf-hint">Elige una pieza.</p>
-      <button class="shelf-pause" type="button" aria-label="Pausar estante" data-shelf-pause hidden></button>
-    </div>
+    <p class="shelf-hint">Elige una pieza.</p>
   </div>
   <div class="shelf-rail">
     {rows.map((row) => (
@@ -61,8 +58,7 @@ const rows = [photos.slice(0, 5), photos.slice(5)];
     const selection = shelf.querySelector('[data-piece-select]');
     const dismiss = shelf.querySelector<HTMLButtonElement>('.piece-dismiss');
     const rail = shelf.querySelector<HTMLElement>('.shelf-rail');
-    const pause = shelf.querySelector<HTMLButtonElement>('[data-shelf-pause]');
-    if (!dialog || !closeup || !name || !description || !selection || !dismiss || !rail || !pause) continue;
+    if (!dialog || !closeup || !name || !description || !selection || !dismiss || !rail) continue;
 
     for (const group of rail.querySelectorAll<HTMLElement>('.shelf-group')) {
       const clone = group.cloneNode(true) as HTMLElement;
@@ -75,7 +71,6 @@ const rows = [photos.slice(0, 5), photos.slice(5)];
     const motion = matchMedia('(prefers-reduced-motion: no-preference)');
     const syncMotion = () => {
       shelf.toggleAttribute('data-shelf-loop', motion.matches);
-      pause.hidden = !motion.matches;
     };
     syncMotion();
     motion.addEventListener('change', syncMotion);
@@ -83,11 +78,6 @@ const rows = [photos.slice(0, 5), photos.slice(5)];
     new IntersectionObserver(([entry]) => {
       shelf.toggleAttribute('data-shelf-in-view', entry.isIntersecting);
     }).observe(rail);
-
-    pause.addEventListener('click', () => {
-      const paused = shelf.toggleAttribute('data-shelf-paused');
-      pause.setAttribute('aria-label', paused ? 'Reanudar estante' : 'Pausar estante');
-    });
 
     rail.addEventListener('focusin', (event) => {
       if (!(event.target instanceof HTMLAnchorElement) || !event.target.matches(':focus-visible')) return;
