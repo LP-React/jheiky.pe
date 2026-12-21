@@ -12,24 +12,28 @@ const rows = [photos.slice(0, 5), photos.slice(5)];
 <section id="estante" class="experience-scene shelf-scene" aria-labelledby="shelf-title" data-shelf>
   <div class="landing-shell shelf-heading">
     <h2 id="shelf-title">Los clásicos.</h2>
-    <p class="shelf-hint"><span>Desliza y elige</span><span>Elige</span> una pieza.</p>
-  </div>
-  <div class="shelf-scroll" aria-label="Estante de amigurumis">
-    <div class="shelf-rail">
-      {rows.map((row) => (
-        <div class="shelf-row">
-          {row.map(({ name, detail, source, closeup }) => (
-            <a class="shelf-piece" href="/amigurumis/" data-piece={name} data-description={detail} data-closeup-src={closeup.src}>
-              <Image src={source} alt="" widths={[220, 400]} sizes="(max-width: 680px) 124px, 190px" quality={90} format="webp" />
-              <span>{name}</span>
-            </a>
-          ))}
-        </div>
-      ))}
+    <div class="shelf-guide">
+      <p class="shelf-hint">Elige una pieza.</p>
+      <button class="shelf-pause" type="button" aria-label="Pausar estante" data-shelf-pause hidden></button>
     </div>
   </div>
+  <div class="shelf-rail">
+    {rows.map((row) => (
+      <div class="shelf-row">
+        <div class="shelf-track">
+          <div class="shelf-group">
+            {row.map(({ name, detail, source, closeup }) => (
+              <a class="shelf-piece" href="/amigurumis/" data-piece={name} data-description={detail} data-closeup-src={closeup.src}>
+                <Image src={source} alt="" widths={[220, 400]} sizes="(max-width: 680px) 160px, 220px" quality={90} format="webp" />
+                <span>{name}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
   <div class="landing-shell shelf-footer">
-    <a href="/materiales/" class="landing-text-link">Materiales <span aria-hidden="true">↗</span></a>
     <a href="#contacto" class="landing-button" data-custom-order>Quiero crear un personaje <span aria-hidden="true">↗</span></a>
   </div>
 
@@ -56,7 +60,52 @@ const rows = [photos.slice(0, 5), photos.slice(5)];
     const description = shelf.querySelector<HTMLElement>('[data-piece-description]');
     const selection = shelf.querySelector('[data-piece-select]');
     const dismiss = shelf.querySelector<HTMLButtonElement>('.piece-dismiss');
-    if (!dialog || !closeup || !name || !description || !selection || !dismiss) continue;
+    const rail = shelf.querySelector<HTMLElement>('.shelf-rail');
+    const pause = shelf.querySelector<HTMLButtonElement>('[data-shelf-pause]');
+    if (!dialog || !closeup || !name || !description || !selection || !dismiss || !rail || !pause) continue;
+
+    for (const group of rail.querySelectorAll<HTMLElement>('.shelf-group')) {
+      const clone = group.cloneNode(true) as HTMLElement;
+      clone.setAttribute('aria-hidden', 'true');
+      clone.querySelectorAll('a').forEach((link) => { link.tabIndex = -1; });
+      group.after(clone);
+    }
+    rail.querySelectorAll('[data-piece]').forEach((link) => link.setAttribute('aria-haspopup', 'dialog'));
+
+    const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+    const syncMotion = () => {
+      shelf.toggleAttribute('data-shelf-loop', motion.matches);
+      pause.hidden = !motion.matches;
+    };
+    syncMotion();
+    motion.addEventListener('change', syncMotion);
+
+    new IntersectionObserver(([entry]) => {
+      shelf.toggleAttribute('data-shelf-in-view', entry.isIntersecting);
+    }).observe(rail);
+
+    pause.addEventListener('click', () => {
+      const paused = shelf.toggleAttribute('data-shelf-paused');
+      pause.setAttribute('aria-label', paused ? 'Reanudar estante' : 'Pausar estante');
+    });
+
+    rail.addEventListener('focusin', (event) => {
+      if (!(event.target instanceof HTMLAnchorElement) || !event.target.matches(':focus-visible')) return;
+      const link = event.target;
+      const row = link.closest('.shelf-row');
+      const group = link.closest('.shelf-group');
+      const track = link.closest('.shelf-track');
+      const animation = track?.getAnimations()[0];
+      const duration = animation?.effect?.getComputedTiming().duration;
+      if (!row || !group || !animation || typeof duration !== 'number' || duration <= 0) return;
+      const bounds = link.getBoundingClientRect();
+      const visible = row.getBoundingClientRect();
+      if (bounds.left >= visible.left && bounds.right <= visible.right) return;
+      const origin = group.getBoundingClientRect();
+      const center = bounds.left - origin.left + bounds.width / 2;
+      const fraction = Math.min(1, Math.max(0, (center - visible.width / 2) / origin.width));
+      animation.currentTime = Math.min(duration - 1, duration * (row === rail.firstElementChild ? 1 - fraction : fraction));
+    });
 
     let selected: HTMLAnchorElement | undefined;
     let imageRequest = 0;
@@ -77,21 +126,19 @@ const rows = [photos.slice(0, 5), photos.slice(5)];
       if (request === imageRequest && dialog.open) closeup.dataset.ready = '';
     };
 
-    for (const link of shelf.querySelectorAll<HTMLAnchorElement>('[data-piece]')) {
-      link.setAttribute('aria-haspopup', 'dialog');
-      link.addEventListener('click', (event) => {
-        const source = link.dataset.closeupSrc;
-        if (!source) return;
-        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        selected = link;
-        name.textContent = link.dataset.piece ?? '';
-        description.textContent = link.dataset.description ?? '';
-        closeup.alt = name.textContent;
-        dialog.showModal();
-        void reveal(link, source);
-      });
-    }
+    rail.addEventListener('click', (event) => {
+      if (!(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLAnchorElement>('[data-piece]');
+      const source = link?.dataset.closeupSrc;
+      if (!link || !source || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      selected = link;
+      name.textContent = link.dataset.piece ?? '';
+      description.textContent = link.dataset.description ?? '';
+      closeup.alt = name.textContent;
+      dialog.showModal();
+      void reveal(link, source);
+    });
 
     dismiss.addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', (event) => {
