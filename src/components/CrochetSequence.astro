@@ -41,7 +41,8 @@ const rabbit = await getImage({ src: finishedRabbit, width: 850, format: 'webp',
 <style>
   .crochet-sequence { background: var(--brand-cream); }
   .crochet-sequence[id] { scroll-margin-top: 5rem; }
-  .crochet-stage { height: 100svh; min-height: 26rem; }
+  .crochet-stage { height: var(--scene-height); min-height: 26rem; }
+  :global([data-cinematic]) .crochet-stage { height: 100%; min-height: 0; }
 
   .crochet-panel {
     position: relative;
@@ -137,7 +138,7 @@ const rabbit = await getImage({ src: finishedRabbit, width: 850, format: 'webp',
   }
 
   @media (max-height: 480px) and (orientation: landscape) {
-    .crochet-stage { min-height: 100svh; }
+    .crochet-stage { min-height: var(--scene-height); }
     .crochet-layout { padding-block: 3.25rem max(1rem, var(--scene-bottom)); }
     .crochet-frame { height: min(56svh, 16rem); }
   }

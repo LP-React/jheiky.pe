@@ -150,13 +150,14 @@ export function mountSceneTimeline(runway: HTMLElement) {
     if (initialChapter > 0 || hash === ids[0]) {
       markers[initialChapter].scrollIntoView({ behavior: 'instant' });
     }
-    displayed = target = clamp(-runway.getBoundingClientRect().top / (runway.offsetHeight - (viewport?.offsetHeight ?? 0)));
+    displayed = target = clamp(-anchors.getBoundingClientRect().top / anchors.offsetHeight);
     paint(displayed);
 
+    // This track keeps the same length as the browser toolbars expand and collapse.
     stopScroll = scroll((progress) => {
       target = progress;
       if (!frame) frame = requestAnimationFrame(tick);
-    }, { target: runway, offset: ['start start', 'end end'] });
+    }, { target: anchors, offset: ['start start', 'end start'] });
   };
 
   motionAllowed.addEventListener('change', sync);
