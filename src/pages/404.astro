@@ -1,0 +1,12 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import StatusScene from '../components/StatusScene.astro';
+import rabbit from '../assets/landing/storyboard/06-bufanda.png';
+---
+
+<SiteLayout title="Página no encontrada" description="No encontramos la página que estabas buscando." noindex>
+  <StatusScene title="No encontramos esta página." status="Error 404" description="Puede que el enlace haya cambiado. Puedes volver al inicio o visitar el estante." artwork={rabbit} illustration>
+    <a class="landing-button" href="/">Volver al inicio</a>
+    <a class="landing-text-link" href="/#estante">Ver los clásicos <span aria-hidden="true">↗</span></a>
+  </StatusScene>
+</SiteLayout>

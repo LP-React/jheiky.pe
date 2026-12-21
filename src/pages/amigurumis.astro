@@ -1,8 +1,11 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
+import StatusScene from '../components/StatusScene.astro';
+import artwork from '../assets/landing/amigurumis.png';
 ---
 
 <SiteLayout title="Amigurumis" description="Catálogo de piezas tejidas a mano de Jheiky.">
-  <h1>Amigurumis</h1>
-  <p>Próximamente podrás explorar las piezas de la colección.</p>
+  <StatusScene title="Amigurumis" status="Esta página está en desarrollo" description="Estamos preparando el catálogo. Mientras tanto, puedes conocer nuestras piezas en el estante." artwork={artwork}>
+    <a class="landing-button" href="/#estante">Ver los clásicos <span aria-hidden="true">↗</span></a>
+  </StatusScene>
 </SiteLayout>

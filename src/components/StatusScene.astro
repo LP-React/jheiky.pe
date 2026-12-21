@@ -1,0 +1,99 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import geometricPattern from '../assets/landing/patron-geometrico.png';
+
+interface Props {
+  title: string;
+  description: string;
+  status: string;
+  artwork: ImageMetadata;
+  illustration?: boolean;
+}
+
+const { title, description, status, artwork, illustration = false } = Astro.props;
+const pattern = await getImage({ src: geometricPattern, width: 880, format: 'webp' });
+---
+
+<section class="status-scene" aria-labelledby="status-title" style={`--status-pattern: url("${pattern.src}")`}>
+  <div class="landing-shell status-layout">
+    <div class="status-copy">
+      <p class="landing-eyebrow">{status}</p>
+      <h1 id="status-title">{title}</h1>
+      <p class="status-description">{description}</p>
+      <div class="status-actions"><slot /></div>
+    </div>
+    <div class:list={['status-art', { illustration }]} aria-hidden="true">
+      <Image src={artwork} alt="" widths={[360, 720, 1000]} sizes="(max-width: 720px) 83vw, 45vw" format="webp" quality={88} />
+      <span class="status-spark">✧</span>
+    </div>
+  </div>
+</section>
+
+<style>
+  .status-scene {
+    --pattern-width: clamp(31rem, 65vw, 59rem);
+    --pattern-height: calc(var(--pattern-width) * 0.707);
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    display: grid;
+    align-items: center;
+    min-height: 100dvh;
+    box-sizing: border-box;
+    padding-block: max(7rem, calc(var(--scene-top) + 5.25rem)) max(3rem, var(--scene-bottom));
+    background: radial-gradient(ellipse at 67% 53%, #f5e6d4, #efdbc3);
+  }
+
+  .status-scene::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--status-pattern) 0 0 / var(--pattern-width) var(--pattern-height) repeat;
+    mix-blend-mode: multiply;
+    opacity: 0.82;
+    mask-image: radial-gradient(ellipse at 48% 52%, #0005 4%, #000 78%);
+  }
+
+  .status-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.75rem, 6vw, 5.5rem);
+    max-width: 68rem;
+  }
+  .status-copy { position: relative; display: grid; justify-items: start; gap: clamp(0.7rem, 2vw, 1.25rem); }
+  .status-copy h1 { margin: 0; font-size: clamp(2.6rem, 6vw, 5.4rem); text-wrap: balance; }
+  .status-description { max-width: 33ch; color: var(--landing-ink); font-size: clamp(1rem, 1.5vw, 1.15rem); }
+  .status-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 1rem; margin-top: 0.25rem; }
+
+  .status-art {
+    position: relative;
+    max-width: 34rem;
+    padding: 0.65rem;
+    border: 1px dashed #a57043a1;
+    border-radius: 45% 45% 18% 18% / 35% 35% 18% 18%;
+    background: #faeddd;
+    box-shadow: 0 1rem 2.6rem #69482b1c;
+  }
+  .status-art img { display: block; width: 100%; aspect-ratio: 1.25; height: auto; object-fit: cover; border-radius: inherit; }
+  .status-art.illustration { width: min(100%, 24rem); box-sizing: border-box; justify-self: center; background: radial-gradient(circle at 45% 40%, #fff0d7, #dcb28c); }
+  .status-art.illustration img { object-fit: contain; }
+  .status-spark { position: absolute; top: 7%; right: 6%; color: #805626; font-size: 2rem; }
+
+  @media (max-width: 720px) {
+    .status-layout { grid-template-columns: minmax(0, 1fr); max-width: 32rem; }
+    .status-copy { justify-items: center; text-align: center; }
+    .status-actions { justify-content: center; }
+    .status-art { width: min(91%, 26rem); box-sizing: border-box; justify-self: center; }
+    .status-art.illustration { width: min(77%, 20rem); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .status-scene::before { animation: brand-drift 48s linear infinite; }
+    .status-copy { animation: status-enter 470ms ease-out both; }
+    .status-art { animation: status-enter 540ms ease-out 100ms both; }
+    @keyframes status-enter { from { opacity: 0; transform: translateY(0.7rem); } }
+  }
+</style>

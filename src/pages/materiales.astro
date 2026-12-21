@@ -1,15 +1,12 @@
 ---
-import MaterialFilter from '../components/MaterialFilter.vue';
 import SiteLayout from '../layouts/SiteLayout.astro';
-
-const materials = [
-  { name: 'Hilo de algodón', category: 'Hilos' },
-  { name: 'Ojos de seguridad', category: 'Accesorios' },
-  { name: 'Gancho de crochet', category: 'Herramientas' },
-];
+import StatusScene from '../components/StatusScene.astro';
+import artwork from '../assets/landing/materiales.png';
+import { whatsappUrl } from '../data/contact';
 ---
 
 <SiteLayout title="Materiales" description="Explora los tipos de materiales para tejer amigurumis.">
-  <h1>Materiales</h1>
-  <MaterialFilter materials={materials} client:load />
+  <StatusScene title="Materiales" status="Esta página está en desarrollo" description="Estamos preparando el catálogo de materiales. Escríbenos si buscas algo para tu próximo tejido." artwork={artwork}>
+    <a class="landing-button" href={whatsappUrl} target="_blank" rel="noopener noreferrer">Consultar por WhatsApp <span aria-hidden="true">↗</span></a>
+  </StatusScene>
 </SiteLayout>

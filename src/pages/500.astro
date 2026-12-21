@@ -1,0 +1,11 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import StatusScene from '../components/StatusScene.astro';
+import rabbit from '../assets/landing/storyboard/06-bufanda.png';
+---
+
+<SiteLayout title="Algo salió mal" description="Ocurrió un error al cargar la página." noindex>
+  <StatusScene title="Algo salió mal." status="Error 500" description="No pudimos cargar esta página. Vuelve a intentarlo en unos minutos o regresa al inicio." artwork={rabbit} illustration>
+    <a class="landing-button" href="/">Volver al inicio</a>
+  </StatusScene>
+</SiteLayout>
