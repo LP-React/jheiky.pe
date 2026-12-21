@@ -1,0 +1,197 @@
+---
+import { Image } from 'astro:assets';
+import rabbit from '../assets/landing/storyboard/06-bufanda.png';
+import { whatsappUrl } from '../data/contact';
+
+const initialMessage = 'Hola, Jheiky. Quisiera consultar por un amigurumi personalizado para regalar.';
+---
+
+<section id="contacto" class="experience-scene contact-scene" aria-labelledby="contact-title">
+  <div class="landing-shell contact-layout">
+    <figure class="order-example">
+      <div class="order-portrait">
+        <Image src={rabbit} alt="Conejo tejido en crema con bufanda borgoña" widths={[220, 520, 800]} sizes="(max-width: 680px) 100px, 38vw" format="webp" quality={90} />
+        <span class="order-star" aria-hidden="true">✧</span>
+      </div>
+      <figcaption>Su conejo, con su bufanda favorita.</figcaption>
+    </figure>
+
+    <div class="order-card">
+      <header class="order-heading">
+        <h2 id="contact-title">¿Qué personaje le regalarías?</h2>
+        <p>Una mascota, su personaje favorito o un detalle que solo ustedes conocen.</p>
+      </header>
+      <form class="order-form" action={whatsappUrl} method="get" target="_blank" data-contact-form>
+        <div class="order-selection" data-order-selection hidden>
+          <span>Elegiste <strong data-order-name></strong></span>
+          <button type="button" data-order-clear>Quitar</button>
+        </div>
+        <label for="regalo-detalle">Tu idea <span>(opcional)</span></label>
+        <textarea id="regalo-detalle" rows="2" maxlength="240" placeholder="Un conejito con su bufanda borgoña…" data-contact-detail></textarea>
+        <input type="hidden" name="text" value={initialMessage} data-contact-message />
+        <div class="order-actions">
+          <button class="landing-button" type="submit">Consultar por WhatsApp <span aria-hidden="true">↗</span></button>
+          <a href="#estante" class="landing-text-link">Ver los clásicos <span aria-hidden="true">↓</span></a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  const detail = form?.querySelector<HTMLTextAreaElement>('[data-contact-detail]');
+  const message = form?.querySelector<HTMLInputElement>('[data-contact-message]');
+  const selection = form?.querySelector<HTMLElement>('[data-order-selection]');
+  const name = form?.querySelector<HTMLElement>('[data-order-name]');
+  const clear = form?.querySelector<HTMLButtonElement>('[data-order-clear]');
+
+  if (form && detail && message && selection && name && clear) {
+    const initialMessage = message.value;
+    const updateMessage = () => {
+      const piece = name.textContent;
+      const introduction = piece
+        ? `Hola, Jheiky. Vi el diseño «${piece}» y quisiera consultar por un regalo.`
+        : initialMessage;
+      const personalization = detail.value.trim();
+      message.value = personalization ? `${introduction}\n\nEl detalle que tengo en mente: ${personalization}` : introduction;
+    };
+
+    const selectPiece = (piece: string) => {
+      name.textContent = piece;
+      selection.hidden = !piece;
+      updateMessage();
+    };
+
+    document.addEventListener('jheiky:select-piece', (event) => {
+      if (event instanceof CustomEvent && typeof event.detail === 'string') selectPiece(event.detail);
+    });
+    clear.addEventListener('click', () => {
+      selectPiece('');
+      detail.focus();
+    });
+    document.querySelector('[data-custom-order]')?.addEventListener('click', () => selectPiece(''));
+    detail.addEventListener('input', updateMessage);
+    form.addEventListener('submit', updateMessage);
+  }
+</script>
+
+<style>
+  .contact-scene {
+    display: grid;
+    align-items: center;
+    color: var(--brand-cream);
+    background: radial-gradient(ellipse at 24% 47%, #a63b31, var(--brand-burgundy) 47%, #77211e);
+  }
+
+  .contact-scene::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--brand-geometric) 0 0 / var(--pattern-width) var(--pattern-height) repeat;
+    opacity: 0.36;
+    filter: invert(1) grayscale(1);
+    mix-blend-mode: screen;
+    mask-image: radial-gradient(ellipse at center, transparent 18%, #000 88%);
+  }
+
+  .contact-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    align-items: center;
+    gap: clamp(1.5rem, 6vw, 6rem);
+    max-width: 72rem;
+    padding-block: calc(var(--scene-top) + 4rem) max(2rem, var(--scene-bottom));
+  }
+
+  .order-example { margin: 0; display: grid; justify-items: center; }
+  .order-portrait {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(100%, 26rem, 51svh);
+    aspect-ratio: 1 / 1.03;
+    border-radius: 49% 49% 45% 45%;
+    background: radial-gradient(ellipse at 43% 39%, #fff2da, #dfb891 68%, #c09575);
+    box-shadow: 0 1.4rem 2.8rem #37171438;
+  }
+
+  .order-portrait::before {
+    content: '';
+    position: absolute;
+    inset: 0.65rem;
+    border: 1px dashed #8d4b2c66;
+    border-radius: inherit;
+  }
+
+  .order-portrait img { display: block; width: 91%; height: auto; }
+  .order-star { position: absolute; top: 16%; right: 18%; color: #805626; font-size: clamp(1rem, 3vw, 2rem); }
+  .order-example figcaption {
+    position: relative;
+    margin-top: -0.85rem;
+    padding: 0.55rem 1.15rem;
+    color: var(--landing-ink);
+    background: #fdf1df;
+    border: 1px solid #deb994;
+    border-radius: 0.2rem;
+    box-shadow: 0 0.45rem 1rem #37171424;
+    font: italic clamp(0.94rem, 2vw, 1.18rem)/1.3 Georgia, serif;
+    transform: rotate(-4deg);
+  }
+
+  .order-card {
+    display: grid;
+    gap: clamp(1rem, 3vw, 1.65rem);
+    box-sizing: border-box;
+    padding: clamp(1.25rem, 4vw, 3.25rem);
+    color: var(--landing-ink);
+    background: linear-gradient(145deg, var(--brand-cream), #faecdd);
+    border: 1px solid #edc6a5;
+    border-radius: 1.35rem;
+    box-shadow: 0 1.25rem 3rem #40161142;
+  }
+
+  .order-heading { display: grid; gap: 0.65rem; }
+  .order-heading h2 { font-size: clamp(2.1rem, 4.4vw, 4.1rem); text-wrap: balance; }
+  .order-heading p { max-width: 34ch; font-size: 0.95rem; line-height: 1.45; }
+  .order-form { display: grid; gap: 0.45rem; }
+  .order-form label { font-size: 0.86rem; font-weight: 700; }
+  .order-form label span { font-weight: 450; }
+  .order-form textarea {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 3.75rem;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid #b6927b;
+    border-radius: 0.55rem;
+    background: #fffaf4;
+    color: var(--landing-ink);
+    font: inherit;
+    resize: vertical;
+  }
+  .order-form textarea::placeholder { color: #75584c; }
+  .order-form :is(textarea, button):focus-visible { outline: 2px solid var(--brand-burgundy); outline-offset: 3px; }
+  .order-selection:not([hidden]) { display: flex; justify-content: space-between; align-items: center; gap: 0.55rem; padding: 0 0.6rem; background: #f1dfce; border-radius: 0.4rem; font-size: 0.86rem; }
+  .order-selection button { min-height: 2.75rem; border: 0; padding-inline: 0.3rem; background: transparent; color: var(--brand-burgundy); font: inherit; cursor: pointer; text-decoration: underline; }
+  .order-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; margin-top: 0.5rem; }
+  .order-actions a { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2.75rem; }
+
+  @media (max-width: 680px) {
+    .contact-layout { grid-template-columns: minmax(0, 1fr); max-width: 31rem; gap: 0.8rem; padding-block: calc(var(--scene-top) + 3.25rem) max(1rem, var(--scene-bottom)); }
+    .order-example { width: fit-content; display: flex; align-items: center; justify-self: center; }
+    .order-portrait { width: clamp(5.2rem, 14svh, 7.5rem); }
+    .order-portrait::before { inset: 0.28rem; }
+    .order-example figcaption { margin: 0 0 0 -0.55rem; max-width: 14ch; padding: 0.45rem 0.65rem; }
+    .order-heading h2 { font-size: clamp(1.95rem, 8vw, 2.65rem); }
+    .order-heading p { font-size: 0.87rem; }
+    .order-form textarea { font-size: 1rem; }
+  }
+
+  @media (max-height: 540px) and (min-width: 681px) {
+    .contact-layout { padding-block: calc(var(--scene-top) + 2.5rem) max(0.75rem, var(--scene-bottom)); }
+    .order-card { gap: 0.65rem; padding: 1.25rem; }
+    .order-heading h2 { font-size: 2.25rem; }
+  }
+</style>
