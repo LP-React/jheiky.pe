@@ -1,0 +1,118 @@
+---
+import { getImage } from 'astro:assets';
+import '@fontsource-variable/baloo-2';
+import BrandMark from './BrandMark.astro';
+import geometricPattern from '../assets/landing/patron-geometrico.png';
+import { whatsappNumber, whatsappUrl } from '../data/contact';
+
+const pattern = await getImage({ src: geometricPattern, width: 880, format: 'webp' });
+const socialLinks = [
+  { name: 'Instagram', handle: '@jheiky_pe', href: 'https://www.instagram.com/jheiky_pe/' },
+  { name: 'TikTok', handle: '@jheiky.pe_', href: 'https://www.tiktok.com/@jheiky.pe_' },
+];
+---
+
+<footer class="site-footer" style={`--footer-pattern: url("${pattern.src}")`}>
+  <div class="footer-inner">
+    <div class="footer-content">
+      <div class="footer-identity">
+        <a class="footer-logo" href="/" aria-label="Jheiky, inicio"><BrandMark id="footer-mark" /></a>
+        <p>Arte tejido para regalar emociones.</p>
+      </div>
+
+      <nav class="footer-links" aria-labelledby="footer-explore">
+        <h2 id="footer-explore">Explora</h2>
+        <ul>
+          <li><a href="/amigurumis/">Amigurumis</a></li>
+          <li><a href="/materiales/">Materiales</a></li>
+        </ul>
+      </nav>
+
+      <nav class="footer-links" aria-labelledby="footer-social">
+        <h2 id="footer-social">Encuéntranos</h2>
+        <ul>
+          {socialLinks.map(({ name, handle, href }) => (
+            <li><a href={href} target="_blank" rel="noopener noreferrer">{name} <span>{handle}</span></a></li>
+          ))}
+          <li>
+            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+              WhatsApp <span>{whatsappNumber}</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="footer-end">
+      <span aria-hidden="true">✧</span>
+      <a href="#inicio">Volver arriba <span aria-hidden="true">↑</span></a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(165deg, #fcf3e9, #f1dfcb);
+    color: #5d4136;
+    border-top: 1px solid #bc864b52;
+  }
+
+  .site-footer::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    height: 10rem;
+    background: var(--footer-pattern) center top / 38rem auto repeat;
+    mix-blend-mode: multiply;
+    opacity: 0.55;
+    mask-image: linear-gradient(#000, transparent 86%);
+    pointer-events: none;
+  }
+
+  .footer-inner {
+    width: min(68rem, 100% - 2.5rem);
+    margin-inline: auto;
+    padding-block: clamp(2.9rem, 7vw, 5.25rem) max(0.55rem, env(safe-area-inset-bottom));
+  }
+
+  .footer-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.75fr) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(1.5rem, 5vw, 4rem);
+    padding-bottom: clamp(1.45rem, 4vw, 2.75rem);
+  }
+
+  .footer-logo { display: block; width: clamp(5.1rem, 9vw, 7.2rem); color: var(--brand-burgundy); }
+  .footer-identity p { max-width: 22ch; margin-top: 0.7rem; font: italic clamp(1rem, 2vw, 1.2rem)/1.35 Georgia, serif; }
+  .footer-links h2 { font: 650 1.4rem/1.2 'Baloo 2 Variable', system-ui, sans-serif; }
+  .footer-links ul { list-style: none; margin: 0.45rem 0 0; padding: 0; }
+
+  .footer-links a {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    align-content: center;
+    min-height: 2.75rem;
+    column-gap: 0.65rem;
+    font-size: 0.92rem;
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  .footer-links a span { font-size: 0.82rem; font-weight: 450; white-space: nowrap; }
+  .footer-links a:hover, .footer-links a:focus-visible { color: var(--brand-burgundy); text-decoration: underline; text-underline-offset: 0.27em; }
+  .footer-end { display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed #a9784a91; color: var(--brand-burgundy); }
+  .footer-end > span { color: #805626; font-size: 1.3rem; }
+  .footer-end a { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; font-size: 0.83rem; font-weight: 650; text-underline-offset: 0.27em; }
+
+  @media (max-width: 680px) {
+    .footer-content { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 1.3rem 1rem; }
+    .footer-identity { grid-column: 1 / -1; display: grid; justify-items: center; text-align: center; }
+    .footer-identity p { max-width: none; }
+    .footer-links a { display: grid; }
+  }
+</style>

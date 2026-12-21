@@ -12,6 +12,7 @@ import BrandMark from '../components/BrandMark.astro';
 import mixedPattern from '../assets/landing/patron-mixto.png';
 import geometricPattern from '../assets/landing/patron-geometrico.png';
 import motifs from '../assets/landing/motivos-manual.png';
+import { whatsappUrl } from '../data/contact';
 
 const [mixed, geometric, ornaments] = await Promise.all([
   getImage({ src: mixedPattern, width: 1200, format: 'webp' }),
@@ -19,7 +20,6 @@ const [mixed, geometric, ornaments] = await Promise.all([
   getImage({ src: motifs, width: 1200, format: 'webp' }),
 ]);
 
-const whatsapp = 'https://wa.me/51974830589';
 const initialMessage = 'Hola, Jheiky. Quisiera consultar por un amigurumi personalizado para regalar.';
 
 const pieces = [
@@ -57,7 +57,7 @@ const pieces = [
         </div>
         <div class="landing-shell contact-layout">
           <h2 id="contact-title">¿Qué personaje le gustaría recibir?</h2>
-          <form class="contact-form" action={whatsapp} method="get" target="_blank" data-contact-form>
+          <form class="contact-form" action={whatsappUrl} method="get" target="_blank" data-contact-form>
             <label for="regalo-pieza" class="landing-sr-only">Tipo de amigurumi</label>
             <select id="regalo-pieza" data-contact-piece>
               <option value="">Un personaje a pedido</option>
