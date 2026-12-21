@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import rabbit from '../assets/landing/storyboard/06-bufanda.png';
+import { classicPieces } from '../data/classic-pieces';
 import { whatsappUrl } from '../data/contact';
 
 const initialMessage = 'Hola, Jheiky. Quisiera consultar por un amigurumi personalizado para regalar.';
@@ -8,12 +8,21 @@ const initialMessage = 'Hola, Jheiky. Quisiera consultar por un amigurumi person
 
 <section id="contacto" class="experience-scene contact-scene" aria-labelledby="contact-title">
   <div class="landing-shell contact-layout">
-    <figure class="order-example">
+    <figure class="order-example" data-order-examples>
       <div class="order-portrait">
-        <Image src={rabbit} alt="Conejo tejido en crema con bufanda borgoña" widths={[220, 520, 800]} sizes="(max-width: 680px) 100px, 38vw" format="webp" quality={90} />
+        {classicPieces.map(({ source, name }, index) => (
+          <Image src={source} alt={`${name} tejido a mano`} widths={[220, 520]} sizes="(max-width: 680px) 100px, 380px" format="webp" quality={90}
+            data-order-image data-current={index === 0 || undefined} aria-hidden={index !== 0} />
+        ))}
         <span class="order-star" aria-hidden="true">✧</span>
+        <span class="order-spark" aria-hidden="true">✦</span>
       </div>
-      <figcaption>Su conejo, con su bufanda favorita.</figcaption>
+      <figcaption>
+        {classicPieces.map(({ caption }, index) => (
+          <span data-order-caption data-current={index === 0 || undefined} aria-hidden={index !== 0}>{caption}</span>
+        ))}
+      </figcaption>
+      <button class="order-rotation" type="button" aria-label="Pausar ejemplos" data-order-rotation hidden></button>
     </figure>
 
     <div class="order-card">
@@ -26,7 +35,7 @@ const initialMessage = 'Hola, Jheiky. Quisiera consultar por un amigurumi person
           <span>Elegiste <strong data-order-name></strong></span>
           <button type="button" data-order-clear>Quitar</button>
         </div>
-        <label for="regalo-detalle">Tu idea <span>(opcional)</span></label>
+        <label class="landing-sr-only" for="regalo-detalle">Detalle del regalo</label>
         <textarea id="regalo-detalle" rows="2" maxlength="240" placeholder="Un conejito con su bufanda borgoña…" data-contact-detail></textarea>
         <input type="hidden" name="text" value={initialMessage} data-contact-message />
         <div class="order-actions">
@@ -39,6 +48,64 @@ const initialMessage = 'Hola, Jheiky. Quisiera consultar por un amigurumi person
 </section>
 
 <script>
+  const examples = document.querySelector<HTMLElement>('[data-order-examples]');
+  const scene = examples?.closest<HTMLElement>('.contact-scene');
+  const rotation = examples?.querySelector<HTMLButtonElement>('[data-order-rotation]');
+
+  if (examples && scene && rotation) {
+    const images = Array.from(examples.querySelectorAll<HTMLImageElement>('[data-order-image]'));
+    const captions = Array.from(examples.querySelectorAll<HTMLElement>('[data-order-caption]'));
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let current = 0;
+    let inView = false;
+    let paused = motion.matches;
+    let timer: number | undefined;
+
+    const advance = () => {
+      const next = (current + 1) % images.length;
+      if (!images[next].complete || !images[next].naturalWidth) return;
+
+      for (const item of [images[current], captions[current]]) {
+        item.removeAttribute('data-current');
+        item.setAttribute('aria-hidden', 'true');
+      }
+      for (const item of [images[next], captions[next]]) {
+        item.setAttribute('data-current', '');
+        item.setAttribute('aria-hidden', 'false');
+      }
+      current = next;
+    };
+
+    const syncRotation = () => {
+      const playing = inView && !scene.inert && !document.hidden && !paused;
+      if (playing && timer === undefined) timer = window.setInterval(advance, 2000);
+      if (!playing) {
+        window.clearInterval(timer);
+        timer = undefined;
+      }
+      examples.toggleAttribute('data-order-playing', playing);
+      rotation.toggleAttribute('data-paused', paused);
+      rotation.setAttribute('aria-label', paused ? 'Reproducir ejemplos' : 'Pausar ejemplos');
+    };
+
+    new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      syncRotation();
+    }).observe(examples);
+    new MutationObserver(syncRotation).observe(scene, { attributeFilter: ['inert'] });
+    motion.addEventListener('change', () => {
+      paused = motion.matches;
+      syncRotation();
+    });
+    document.addEventListener('visibilitychange', syncRotation);
+    rotation.addEventListener('click', () => {
+      paused = !paused;
+      syncRotation();
+    });
+    rotation.hidden = false;
+    syncRotation();
+  }
+
   const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
   const detail = form?.querySelector<HTMLTextAreaElement>('[data-contact-detail]');
   const message = form?.querySelector<HTMLInputElement>('[data-contact-message]');
@@ -100,12 +167,12 @@ const initialMessage = 'Hola, Jheiky. Quisiera consultar por un amigurumi person
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
     align-items: center;
-    gap: clamp(1.5rem, 6vw, 6rem);
-    max-width: 72rem;
+    gap: clamp(1.75rem, 7vw, 7rem);
+    max-width: 76rem;
     padding-block: calc(var(--scene-top) + 4rem) max(2rem, var(--scene-bottom));
   }
 
-  .order-example { margin: 0; display: grid; justify-items: center; }
+  .order-example { position: relative; margin: 0; display: grid; justify-items: center; }
   .order-portrait {
     position: relative;
     display: grid;
@@ -125,24 +192,53 @@ const initialMessage = 'Hola, Jheiky. Quisiera consultar por un amigurumi person
     border-radius: inherit;
   }
 
-  .order-portrait img { display: block; width: 91%; height: auto; }
-  .order-star { position: absolute; top: 16%; right: 18%; color: #805626; font-size: clamp(1rem, 3vw, 2rem); }
+  .order-portrait img { grid-area: 1 / 1; display: block; width: 91%; height: auto; }
+  .order-star, .order-spark { position: absolute; color: #805626; pointer-events: none; line-height: 1; }
+  .order-star { top: 16%; right: 18%; font-size: clamp(0.8rem, 3vw, 2rem); }
+  .order-spark { bottom: 28%; left: 14%; font-size: clamp(0.5rem, 1.3vw, 1rem); }
+  .order-rotation:not([hidden]) { display: grid; }
+  .order-rotation {
+    position: absolute;
+    z-index: 2;
+    right: max(0rem, calc(50% - 13.5rem));
+    bottom: 2.75rem;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    color: var(--brand-burgundy);
+    border: 1px solid #deb994;
+    border-radius: 50%;
+    background: var(--brand-cream);
+    cursor: pointer;
+  }
+  .order-rotation::before { content: ''; box-sizing: border-box; width: 0.65rem; height: 0.7rem; border-inline: 0.2rem solid currentColor; }
+  .order-rotation[data-paused]::before { width: 0; height: 0; margin-left: 0.12rem; border: 0.35rem solid transparent; border-right: 0; border-left: 0.52rem solid currentColor; }
+  .order-rotation:focus-visible { outline: 2px solid var(--brand-cream); outline-offset: 3px; }
   .order-example figcaption {
     position: relative;
-    margin-top: -0.85rem;
-    padding: 0.55rem 1.15rem;
+    display: grid;
+    place-items: center;
+    width: min(87%, 21rem);
+    box-sizing: border-box;
+    margin-top: -0.45rem;
+    padding: 0.65rem 1.15rem;
     color: var(--landing-ink);
     background: #fdf1df;
     border: 1px solid #deb994;
     border-radius: 0.2rem;
     box-shadow: 0 0.45rem 1rem #37171424;
     font: italic clamp(0.94rem, 2vw, 1.18rem)/1.3 Georgia, serif;
+    text-align: center;
     transform: rotate(-4deg);
   }
+  .order-example figcaption span { grid-area: 1 / 1; }
+  :is([data-order-image], [data-order-caption]):not([data-current]) { visibility: hidden; opacity: 0; }
 
   .order-card {
+    position: relative;
     display: grid;
-    gap: clamp(1rem, 3vw, 1.65rem);
+    gap: clamp(1.25rem, 3vw, 2rem);
     box-sizing: border-box;
     padding: clamp(1.25rem, 4vw, 3.25rem);
     color: var(--landing-ink);
@@ -152,46 +248,65 @@ const initialMessage = 'Hola, Jheiky. Quisiera consultar por un amigurumi person
     box-shadow: 0 1.25rem 3rem #40161142;
   }
 
+  .order-card::before {
+    content: '';
+    position: absolute;
+    inset: 0.48rem;
+    border: 1px dashed #bc864b52;
+    border-radius: 0.95rem;
+    pointer-events: none;
+  }
   .order-heading { display: grid; gap: 0.65rem; }
   .order-heading h2 { font-size: clamp(2.1rem, 4.4vw, 4.1rem); text-wrap: balance; }
   .order-heading p { max-width: 34ch; font-size: 0.95rem; line-height: 1.45; }
   .order-form { display: grid; gap: 0.45rem; }
-  .order-form label { font-size: 0.86rem; font-weight: 700; }
-  .order-form label span { font-weight: 450; }
   .order-form textarea {
     display: block;
     box-sizing: border-box;
     width: 100%;
-    min-height: 3.75rem;
+    block-size: 5rem;
     padding: 0.65rem 0.8rem;
     border: 1px solid #b6927b;
     border-radius: 0.55rem;
     background: #fffaf4;
     color: var(--landing-ink);
     font: inherit;
-    resize: vertical;
+    resize: none;
   }
   .order-form textarea::placeholder { color: #75584c; }
   .order-form :is(textarea, button):focus-visible { outline: 2px solid var(--brand-burgundy); outline-offset: 3px; }
   .order-selection:not([hidden]) { display: flex; justify-content: space-between; align-items: center; gap: 0.55rem; padding: 0 0.6rem; background: #f1dfce; border-radius: 0.4rem; font-size: 0.86rem; }
   .order-selection button { min-height: 2.75rem; border: 0; padding-inline: 0.3rem; background: transparent; color: var(--brand-burgundy); font: inherit; cursor: pointer; text-decoration: underline; }
-  .order-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; margin-top: 0.5rem; }
+  .order-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin-top: 0.65rem; }
   .order-actions a { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2.75rem; }
 
   @media (max-width: 680px) {
     .contact-layout { grid-template-columns: minmax(0, 1fr); max-width: 31rem; gap: 0.8rem; padding-block: calc(var(--scene-top) + 3.25rem) max(1rem, var(--scene-bottom)); }
-    .order-example { width: fit-content; display: flex; align-items: center; justify-self: center; }
+    .order-example { width: min(100%, 20rem); display: flex; align-items: center; justify-self: center; }
     .order-portrait { width: clamp(5.2rem, 14svh, 7.5rem); }
     .order-portrait::before { inset: 0.28rem; }
-    .order-example figcaption { margin: 0 0 0 -0.55rem; max-width: 14ch; padding: 0.45rem 0.65rem; }
+    .order-rotation { position: static; flex: 0 0 2.75rem; margin-inline-start: 0.45rem; }
+    .order-example figcaption { margin: 0 0 0 0.4rem; width: auto; flex: 1; padding: 0.45rem 0.55rem; }
     .order-heading h2 { font-size: clamp(1.95rem, 8vw, 2.65rem); }
     .order-heading p { font-size: 0.87rem; }
-    .order-form textarea { font-size: 1rem; }
+    .order-form textarea { block-size: 4.4rem; font-size: 1rem; }
   }
 
   @media (max-height: 540px) and (min-width: 681px) {
     .contact-layout { padding-block: calc(var(--scene-top) + 2.5rem) max(0.75rem, var(--scene-bottom)); }
     .order-card { gap: 0.65rem; padding: 1.25rem; }
     .order-heading h2 { font-size: 2.25rem; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-order-image], [data-order-caption] { transition: opacity 420ms ease, transform 420ms ease, visibility 420ms; }
+    [data-order-image]:not([data-current]) { transform: translateY(0.4rem) scale(0.97); }
+    [data-order-caption]:not([data-current]) { transform: translateY(0.25rem); }
+    [data-order-playing] .order-star, [data-order-playing] .order-spark { animation: order-twinkle 3.2s ease-in-out infinite alternate; }
+    [data-order-playing] .order-spark { animation-delay: -1.6s; }
+    @keyframes order-twinkle {
+      from { opacity: 0.45; transform: translateY(0.2rem) rotate(-10deg) scale(0.88); }
+      to { opacity: 1; transform: translateY(-0.2rem) rotate(10deg) scale(1.08); }
+    }
   }
 </style>
