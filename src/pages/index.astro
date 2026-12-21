@@ -20,18 +20,6 @@ const [mixed, geometric, ornaments] = await Promise.all([
   getImage({ src: motifs, width: 1200, format: 'webp' }),
 ]);
 
-const pieces = [
-  { name: 'Conejo', file: 'conejo', detail: 'Orejas largas y bufanda borgoña.' },
-  { name: 'Oso', file: 'oso', detail: 'Tejido color caramelo.' },
-  { name: 'Zorro', file: 'zorro', detail: 'Terracota y crema, con cola esponjada.' },
-  { name: 'Oveja', file: 'oveja', detail: 'Textura rizada color crema.' },
-  { name: 'Rana', file: 'rana', detail: 'Verde salvia con vientre crema.' },
-  { name: 'Gato', file: 'gato', detail: 'Gris con bigotes bordados.' },
-  { name: 'Perro', file: 'perro', detail: 'Color crema y orejas cacao.' },
-  { name: 'Ballena', file: 'ballena', detail: 'Azul suave con un pequeño chorro tejido.' },
-  { name: 'Pulpo', file: 'pulpo', detail: 'Rosa apagado con tentáculos en dos tonos.' },
-  { name: 'Pato', file: 'pato', detail: 'Hilo crema con pico dorado.' },
-];
 ---
 
 <SiteLayout
@@ -50,7 +38,7 @@ const pieces = [
       <GiftMoment />
 
       <CustomOrder />
-      <AmigurumiShelf {pieces} />
+      <AmigurumiShelf />
       <StoryboardArt />
     </div>
     <div class="scene-anchors" data-scene-anchors></div>
